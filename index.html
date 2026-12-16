@@ -96,6 +96,45 @@
     .animate-modal {
       animation: modalIn 0.2s ease-out forwards;
     }
+
+    /* Urgent Closing Soon Blinking Badge */
+    @keyframes urgentBlink {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      50% { opacity: 0.45; transform: scale(0.97); box-shadow: 0 0 0 5px rgba(225, 29, 72, 0); }
+    }
+    .badge-urgent {
+      animation: urgentBlink 1.1s ease-in-out infinite;
+    }
+
+    /* Unified Badge Base Style */
+    .ui-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      height: 22px;
+      padding: 0 0.5rem;
+      border-radius: 0.375rem;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ui-badge-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      height: 18px;
+      padding: 0 0.375rem;
+      border-radius: 0.25rem;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -116,14 +155,14 @@
       </defs>
     </svg>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
 
         <!-- Left: Club Globe Logo & Title (Mobile/Tablet shows TCAT on top-right) -->
         <div class="flex items-center justify-between lg:justify-start gap-3 sm:gap-5 flex-1">
-          <div class="flex items-center gap-3.5 sm:gap-5">
-            <!-- Club Globe Logo (Top-Left) -->
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-0.5 shadow-lg ring-2 ring-teal-400/90 overflow-hidden shrink-0">
+          <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
+            <!-- Club Globe Logo (Top-Left, Enlarged to match Hero Banner Height) -->
+            <div class="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full bg-white p-1 shadow-2xl ring-[3px] ring-teal-400/90 overflow-hidden shrink-0">
               <img
                 src="logo.png"
                 alt="지구별여행자 로고"
@@ -131,24 +170,24 @@
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
               />
               <!-- Fallback SVG Globe Emblem -->
-              <div style="display:none" class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center text-center p-1">
-                <svg class="w-9 h-9 text-teal-600" viewBox="0 0 64 64" fill="none">
+              <div style="display:none" class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center text-center p-2">
+                <svg class="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-teal-600" viewBox="0 0 64 64" fill="none">
                   <circle cx="32" cy="32" r="24" fill="#2dd4bf" stroke="#0f4c5c" stroke-width="3"/>
                   <path d="M18 24c4-4 10-3 12 1s-2 9 3 11 10-1 13 4c2 4-1 11-7 13" stroke="#fffbeb" stroke-width="4" stroke-linecap="round"/>
                   <circle cx="24" cy="40" r="4" fill="#fffbeb"/>
                 </svg>
-                <span class="text-[8px] font-extrabold text-sky-900 leading-none">지구별</span>
+                <span class="text-[11px] font-extrabold text-sky-900 leading-none mt-1">지구별</span>
               </div>
             </div>
 
             <!-- Site Title & Subtitle -->
-            <div>
-              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold tracking-wider text-teal-200 uppercase mb-1.5">
+            <div class="min-w-0">
+              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-bold tracking-wider text-teal-200 uppercase mb-1.5">
                 <span>✈ SINCE 2024</span>
                 <span class="opacity-50">•</span>
                 <span>TRAVEL & SOCIAL CLUB</span>
               </div>
-              <h1 class="text-2xl sm:text-4xl lg:text-[2.5rem] font-extrabold tracking-tight text-white leading-tight">
+              <h1 class="text-2xl sm:text-4xl lg:text-[2.45rem] font-extrabold tracking-tight text-white leading-tight">
                 지구별여행자 <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-sky-300">향후 일정</span>
               </h1>
               <p class="text-xs sm:text-base text-slate-300 mt-1.5 font-medium">
@@ -157,8 +196,8 @@
             </div>
           </div>
 
-          <!-- Mascot TCAT Logo (Mobile/Tablet Top-Right) -->
-          <div class="lg:hidden w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-0.5 shadow-lg ring-2 ring-amber-400/90 overflow-hidden shrink-0">
+          <!-- Mascot TCAT Logo (Mobile/Tablet Top-Right, Enlarged) -->
+          <div class="lg:hidden w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-1 shadow-2xl ring-[3px] ring-amber-400/90 overflow-hidden shrink-0">
             <img
               src="tcat.png"
               alt="TCAT 로고"
@@ -166,7 +205,7 @@
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
             <div style="display:none" class="w-full h-full rounded-full bg-amber-50 flex flex-col items-center justify-center">
-              <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+              <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 64 64" fill="none">
                 <circle cx="32" cy="36" r="18" fill="#fb923c"/>
                 <path d="M18 24l4-10 8 8M46 24l-4-10-8 8" fill="#fb923c"/>
                 <rect x="22" y="12" width="20" height="8" rx="4" fill="#0284c7"/>
@@ -180,10 +219,10 @@
           </div>
         </div>
 
-        <!-- Right: Boarding Pass Card + Desktop TCAT Logo (Far Top-Right) -->
+        <!-- Right: Boarding Pass Card + Desktop TCAT Logo (Far Top-Right, Enlarged) -->
         <div class="flex items-center gap-4 shrink-0">
           <!-- Stylized Airplane Boarding Pass Card -->
-          <div class="boarding-pass text-slate-900 rounded-2xl shadow-2xl border border-white/40 overflow-hidden w-full lg:w-[400px] xl:w-[430px] shrink-0">
+          <div class="boarding-pass text-slate-900 rounded-2xl shadow-2xl border border-white/40 overflow-hidden w-full lg:w-[370px] xl:w-[400px] shrink-0">
             <!-- Ticket Top Strip -->
             <div class="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 px-4 py-2 flex items-center justify-between text-white">
               <div class="flex items-center gap-2">
@@ -238,8 +277,8 @@
             </div>
           </div>
 
-          <!-- Mascot TCAT Logo (Desktop Far Top-Right, contrasting with Globe Logo) -->
-          <div class="hidden lg:block w-20 h-20 rounded-full bg-white p-0.5 shadow-xl ring-2 ring-amber-400/90 overflow-hidden shrink-0">
+          <!-- Mascot TCAT Logo (Desktop Far Top-Right, Enlarged to match Hero Banner Height) -->
+          <div class="hidden lg:block w-36 h-36 rounded-full bg-white p-1 shadow-2xl ring-[3px] ring-amber-400/90 overflow-hidden shrink-0">
             <img
               src="tcat.png"
               alt="TCAT 로고"
@@ -247,7 +286,7 @@
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
             <div style="display:none" class="w-full h-full rounded-full bg-amber-50 flex flex-col items-center justify-center">
-              <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+              <svg class="w-24 h-24" viewBox="0 0 64 64" fill="none">
                 <circle cx="32" cy="36" r="18" fill="#fb923c"/>
                 <path d="M18 24l4-10 8 8M46 24l-4-10-8 8" fill="#fb923c"/>
                 <rect x="22" y="12" width="20" height="8" rx="4" fill="#0284c7"/>
@@ -387,16 +426,18 @@
       </div>
     </section>
 
-    <!-- Status & Legend Bar -->
+    <!-- Status & Legend Bar (Unified Badge Style) -->
     <section class="flex flex-wrap items-center justify-between gap-3 px-2 text-xs text-slate-500">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-bold text-slate-600">상태 안내:</span>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">모집중</span>
-        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">남자 모집중</span>
-        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">여자 모집중</span>
-        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">준비중</span>
-        <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">마감</span>
-        <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold line-through">취소</span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-bold text-slate-600 mr-1">배지 안내:</span>
+        <span class="ui-badge bg-violet-600 text-white">NEW <span class="font-semibold opacity-90">(3일간)</span></span>
+        <span class="ui-badge badge-urgent bg-rose-600 text-white">🔥 마감임박 <span class="font-semibold opacity-90">(D-7↓)</span></span>
+        <span class="ui-badge bg-emerald-100 text-emerald-800 border border-emerald-200/80">모집중</span>
+        <span class="ui-badge bg-sky-100 text-sky-800 border border-sky-200/80">남자 모집중</span>
+        <span class="ui-badge bg-rose-100 text-rose-800 border border-rose-200/80">여자 모집중</span>
+        <span class="ui-badge bg-amber-100 text-amber-800 border border-amber-200/80">준비중</span>
+        <span class="ui-badge bg-slate-200 text-slate-600">마감</span>
+        <span class="ui-badge bg-red-100 text-red-700 line-through">취소</span>
       </div>
       <div id="db-status-indicator" class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
         <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
@@ -431,12 +472,17 @@
         <button id="detail-close-btn" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition">✕</button>
         <div class="relative z-10 w-full">
           <div class="flex flex-wrap items-center gap-1.5 mb-2">
-            <span id="detail-cat-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white"></span>
-            <span id="detail-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
-            <span id="detail-dday-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-white/25 text-white backdrop-blur-xs"></span>
+            <span id="detail-new-badge" class="hidden ui-badge bg-violet-600 text-white ring-1 ring-white/70">NEW</span>
+            <span id="detail-urgent-badge" class="hidden ui-badge badge-urgent bg-rose-600 text-white ring-1 ring-white/70">🔥 마감임박</span>
+            <span id="detail-cat-badge" class="ui-badge text-white"></span>
+            <span id="detail-status-badge" class="ui-badge"></span>
+            <span id="detail-dday-badge" class="ui-badge font-mono bg-white/25 text-white backdrop-blur-xs"></span>
           </div>
           <h3 id="detail-title" class="text-xl sm:text-2xl font-extrabold text-white leading-snug"></h3>
-          <div id="detail-date-highlight" class="mt-1.5 text-sm sm:text-base font-extrabold text-teal-200 font-mono"></div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2">
+            <span id="detail-date-highlight" class="text-sm sm:text-base font-extrabold text-teal-200 font-mono"></span>
+            <span id="detail-duration-badge" class="hidden ui-badge bg-amber-400 text-slate-950"></span>
+          </div>
         </div>
       </div>
 
@@ -453,15 +499,25 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between bg-sky-50/70 p-3.5 rounded-2xl border border-sky-100">
-          <div>
-            <div class="text-[11px] font-semibold text-sky-600">주최자 (클릭하여 일정 모아보기)</div>
-            <button id="detail-host-btn" class="text-base font-extrabold text-sky-900 hover:text-sky-600 underline decoration-sky-300 underline-offset-4 mt-0.5 flex items-center gap-1">
-              <span id="detail-host-name"></span>
-              <span class="text-xs">→</span>
-            </button>
+        <!-- Host & Capacity Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-sky-50/70 p-3.5 rounded-2xl border border-sky-100 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-semibold text-sky-600">주최자 (클릭하여 모아보기)</div>
+              <button id="detail-host-btn" class="text-base font-extrabold text-sky-900 hover:text-sky-600 underline decoration-sky-300 underline-offset-4 mt-0.5 flex items-center gap-1">
+                <span id="detail-host-name"></span>
+                <span class="text-xs">→</span>
+              </button>
+            </div>
           </div>
-          <div id="detail-pinned-tag" class="hidden px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800 text-xs font-bold">📌 상단 공지</div>
+
+          <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-100 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-semibold text-indigo-600">모집인원</div>
+              <div id="detail-capacity" class="text-base font-extrabold text-indigo-950 mt-0.5">👥 미정</div>
+            </div>
+            <div id="detail-pinned-tag" class="hidden ui-badge bg-teal-100 text-teal-800 border border-teal-200">📌 공지</div>
+          </div>
         </div>
 
         <div id="detail-notes-wrap" class="hidden">
@@ -543,12 +599,12 @@
         <button id="admin-close-btn" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">닫기 ✕</button>
       </div>
 
-      <!-- Admin Tabs -->
+      <!-- Admin Tabs (통계 탭 맨 뒤 배치) -->
       <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 shrink-0 overflow-x-auto">
         <button data-admin-tab="schedules" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-sky-600 text-sky-700 whitespace-nowrap">📅 일정 관리</button>
-        <button data-admin-tab="stats" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">📊 연간 통계</button>
         <button data-admin-tab="categories" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">🏷️ 종류(카테고리) 관리</button>
         <button data-admin-tab="backup" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">💾 연간 백업 / 복원</button>
+        <button data-admin-tab="stats" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">📊 통계</button>
       </div>
 
       <!-- Admin Body -->
@@ -588,6 +644,12 @@
                 <input id="f-host" type="text" required placeholder="예: 최경주, 봄빛, 미식여행" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
+              <!-- Capacity (모집인원 - 미입력 시 미정 자동 표시) -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">모집인원 <span class="text-slate-400 font-medium">(미입력 시 '미정' 자동 표시)</span></label>
+                <input id="f-capacity" type="text" placeholder="예: 8명, 12명, 선착순 6명" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
               <!-- Status -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">현재 상태 *</label>
@@ -609,18 +671,6 @@
                 </select>
               </div>
 
-              <!-- TBD & Pinned Toggles -->
-              <div class="flex flex-wrap items-center gap-4 pt-4">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input id="f-tbd" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
-                  <span class="text-xs font-bold text-slate-700">날짜 미정 (월만 확정)</span>
-                </label>
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input id="f-pinned" type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
-                  <span class="text-xs font-bold text-teal-700">📌 상단 공지 등록 (최대 10개)</span>
-                </label>
-              </div>
-
               <!-- Start Date & Time -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">시작일 *</label>
@@ -632,11 +682,23 @@
 
               <!-- End Date & Time -->
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">종료일 *</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">종료일 * <span id="f-duration-preview" class="text-sky-600 font-extrabold ml-1"></span></label>
                 <div class="flex gap-2">
                   <input id="f-end-date" type="date" required class="flex-1 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
                   <input id="f-end-time" type="time" value="18:00" class="w-28 px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
                 </div>
+              </div>
+
+              <!-- TBD & Pinned Toggles -->
+              <div class="sm:col-span-2 flex flex-wrap items-center gap-5 pt-1">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="f-tbd" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                  <span class="text-xs font-bold text-slate-700">날짜 미정 (월만 확정)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="f-pinned" type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+                  <span class="text-xs font-bold text-teal-700">📌 상단 공지 등록 (최대 10개)</span>
+                </label>
               </div>
 
               <!-- Representative Image (1 file upload OR URL) -->
@@ -659,8 +721,9 @@
               </div>
             </div>
 
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span class="text-[11px] font-semibold text-violet-700">✨ 신규 등록된 일정에는 자동으로 3일간 <strong>NEW</strong> 배지가 표시됩니다.</span>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition shrink-0">
                 저장하기
               </button>
             </div>
@@ -675,74 +738,7 @@
           </div>
         </div>
 
-        <!-- TAB 2: YEARLY STATISTICS (연간 통계) -->
-        <div id="admin-tab-stats" class="hidden space-y-5">
-          <!-- Controls: Year Selector & Include/Exclude 미식여행 Toggle -->
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <label for="stats-year-select" class="text-xs sm:text-sm font-extrabold text-slate-800">📅 통계 연도:</label>
-              <select id="stats-year-select" class="px-3.5 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
-                <option value="ALL">전체 연도 누적</option>
-              </select>
-              <span id="stats-excluded-cancelled-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">취소 제외: 0건</span>
-            </div>
-
-            <!-- Include / Exclude 미식여행 Mode -->
-            <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start sm:self-auto">
-              <button type="button" data-stats-mode="include" class="stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-sky-700 shadow-xs">
-                미식여행 포함
-              </button>
-              <button type="button" data-stats-mode="exclude" class="stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
-                미식여행 제외
-              </button>
-            </div>
-          </div>
-
-          <!-- Top KPI Summary Cards -->
-          <div id="stats-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <!-- Populated dynamically -->
-          </div>
-
-          <!-- Category (Travel / Meeting Type) Breakdown -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">🗺️ 종류(여행/모임)별 통계</h4>
-              <span id="stats-mode-indicator" class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">미식여행 포함 기준</span>
-            </div>
-            <div id="stats-category-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-
-          <!-- Host Ranking Table -->
-          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">🏆 주최자별 전체 순위 및 상세 통계</h4>
-              <span id="stats-host-count" class="text-xs font-mono font-bold text-slate-500">0명</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] sm:text-xs font-extrabold text-slate-600">
-                    <th class="py-2.5 px-3 text-center w-14">순위</th>
-                    <th class="py-2.5 px-3">주최자</th>
-                    <th class="py-2.5 px-3 text-center">총 횟수</th>
-                    <th class="py-2.5 px-3 text-center text-sky-700">국내여행</th>
-                    <th class="py-2.5 px-3 text-center text-teal-700">해외여행</th>
-                    <th class="py-2.5 px-3 text-center text-cyan-700">당일여행</th>
-                    <th class="py-2.5 px-3 text-center text-orange-700">모임</th>
-                    <th class="py-2.5 px-3 text-center text-slate-500">기타/문화</th>
-                  </tr>
-                </thead>
-                <tbody id="stats-host-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
-                  <!-- Populated dynamically -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: CATEGORIES -->
+        <!-- TAB 2: CATEGORIES -->
         <div id="admin-tab-categories" class="hidden space-y-5">
           <form id="category-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-end gap-3">
             <input type="hidden" id="edit-cat-id" />
@@ -763,7 +759,7 @@
           </div>
         </div>
 
-        <!-- TAB 4: BACKUP & RESTORE -->
+        <!-- TAB 3: BACKUP & RESTORE -->
         <div id="admin-tab-backup" class="hidden space-y-5">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
             <h4 class="text-sm font-extrabold text-slate-900">📤 일정 데이터 백업 (JSON 다운로드)</h4>
@@ -785,6 +781,137 @@
             <h4 class="text-sm font-extrabold text-slate-900">📥 백업 파일 복원 / 병합 (JSON 업로드)</h4>
             <p class="text-xs text-slate-500">백업해 둔 JSON 파일을 선택하면 기존 데이터를 유지하면서 누락된 일정을 복원·병합합니다.</p>
             <input id="import-json-input" type="file" accept=".json" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800" />
+          </div>
+        </div>
+
+        <!-- TAB 4: STATISTICS (통계 - 연도별 / 월·월기간 / 직접 날짜 지정) -->
+        <div id="admin-tab-stats" class="hidden space-y-5">
+          <!-- Controls Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3.5">
+            <!-- Row 1: Period Type Tabs + Include/Exclude 미식여행 Toggle -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <!-- Period Type Switcher -->
+              <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start">
+                <button type="button" data-period-type="year" class="stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs">
+                  연도별
+                </button>
+                <button type="button" data-period-type="monthRange" class="stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
+                  월 / 월기간 (예: 1~3월)
+                </button>
+                <button type="button" data-period-type="custom" class="stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
+                  직접 기간
+                </button>
+              </div>
+
+              <!-- Include / Exclude 미식여행 Mode -->
+              <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start sm:self-auto">
+                <button type="button" data-stats-mode="include" class="stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-sky-700 shadow-xs">
+                  미식여행 포함
+                </button>
+                <button type="button" data-stats-mode="exclude" class="stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
+                  미식여행 제외
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2: Period Specific Inputs -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
+              <!-- Panel A: Year Select -->
+              <div id="stats-panel-year" class="flex items-center gap-2.5 flex-wrap">
+                <label for="stats-year-select" class="text-xs sm:text-sm font-extrabold text-slate-800">📅 조회 연도:</label>
+                <select id="stats-year-select" class="px-3.5 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="ALL">전체 연도 누적</option>
+                </select>
+              </div>
+
+              <!-- Panel B: Month / Month Range Select (e.g. 1~3월) -->
+              <div id="stats-panel-monthRange" class="hidden flex flex-col gap-2 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <label class="text-xs sm:text-sm font-extrabold text-slate-800">📆 월 기간:</label>
+                  <select id="stats-range-year" class="px-3 py-1.5 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+                  <select id="stats-start-month" class="px-2.5 py-1.5 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+                    <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+                    <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+                    <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+                  </select>
+                  <span class="text-sm font-extrabold text-slate-400">~</span>
+                  <select id="stats-end-month" class="px-2.5 py-1.5 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="1">1월</option><option value="2">2월</option><option value="3" selected>3월</option>
+                    <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+                    <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+                    <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+                  </select>
+                </div>
+                <!-- Quick Month Range Presets -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold text-slate-400">빠른 선택:</span>
+                  <button type="button" data-q-start="1" data-q-end="3" class="stats-quarter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 text-[11px] font-bold text-slate-600 transition">1~3월 (1분기)</button>
+                  <button type="button" data-q-start="4" data-q-end="6" class="stats-quarter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 text-[11px] font-bold text-slate-600 transition">4~6월 (2분기)</button>
+                  <button type="button" data-q-start="7" data-q-end="9" class="stats-quarter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 text-[11px] font-bold text-slate-600 transition">7~9월 (3분기)</button>
+                  <button type="button" data-q-start="10" data-q-end="12" class="stats-quarter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 text-[11px] font-bold text-slate-600 transition">10~12월 (4분기)</button>
+                  <button type="button" data-q-start="1" data-q-end="6" class="stats-quarter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 text-[11px] font-bold text-slate-600 transition">상반기</button>
+                  <button type="button" data-q-start="7" data-q-end="12" class="stats-quarter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 text-[11px] font-bold text-slate-600 transition">하반기</button>
+                </div>
+              </div>
+
+              <!-- Panel C: Custom Date Range -->
+              <div id="stats-panel-custom" class="hidden flex items-center gap-2 flex-wrap">
+                <label class="text-xs sm:text-sm font-extrabold text-slate-800">🗓️ 직접 기간:</label>
+                <input id="stats-start-date" type="date" class="px-3 py-1.5 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="text-sm font-extrabold text-slate-400">~</span>
+                <input id="stats-end-date" type="date" class="px-3 py-1.5 text-sm font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <!-- Excluded Cancelled Badge -->
+              <span id="stats-excluded-cancelled-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">취소 제외: 0건</span>
+            </div>
+          </div>
+
+          <!-- Top KPI Summary Cards -->
+          <div id="stats-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Category (Travel / Meeting Type) Breakdown -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">🗺️ 종류(여행/모임)별 통계</h4>
+              <span id="stats-mode-indicator" class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">미식여행 포함 기준</span>
+            </div>
+            <div id="stats-category-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Host Ranking Table -->
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm sm:text-base font-extrabold text-slate-900">🏆 주최자별 순위 및 상세 통계</h4>
+                <p id="stats-period-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">전체 연도 기준</p>
+              </div>
+              <span id="stats-host-count" class="text-xs font-mono font-bold text-slate-500 shrink-0">0명</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] sm:text-xs font-extrabold text-slate-600">
+                    <th class="py-2.5 px-3 text-center w-14">순위</th>
+                    <th class="py-2.5 px-3">주최자</th>
+                    <th class="py-2.5 px-3 text-center">총 횟수</th>
+                    <th class="py-2.5 px-3 text-center text-sky-700">국내여행</th>
+                    <th class="py-2.5 px-3 text-center text-teal-700">해외여행</th>
+                    <th class="py-2.5 px-3 text-center text-cyan-700">당일여행</th>
+                    <th class="py-2.5 px-3 text-center text-orange-700">모임</th>
+                    <th class="py-2.5 px-3 text-center text-slate-500">기타/문화</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-host-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -821,7 +948,9 @@
     const ADMIN_PIN = '6730';
     const MAX_PINNED = 10;
     const MAX_VISIBLE_LANES = 4; // 월간 캘린더 주당 최대 표시 줄 수 (초과 시 +N건 더보기)
+    const NEW_BADGE_DAYS = 3; // 신규 일정 등록 후 NEW 배지 표시 기간 (3일)
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const RECRUITING_STATUSES = ['모집중', '남자 모집중', '여자 모집중'];
 
     // Firebase 프로젝트 설정 (earth-traveler-schedule)
     const MANUAL_FIREBASE_CONFIG = {
@@ -862,7 +991,7 @@
         title: '신논현역 지구별여행자 송년회',
         startDate: '2026-12-19', startTime: '18:00',
         endDate: '2026-12-19', endTime: '22:00',
-        host: '미식여행', status: '모집중', category: '모임',
+        host: '미식여행', capacity: '', status: '모집중', category: '모임',
         isPinned: true, isTBD: false, imageUrl: '',
         notes: '신논현역 지구별여행자 2026 송년회 (신청중)'
       },
@@ -871,7 +1000,7 @@
         title: '중국 항저우 크리스마스 자유 여행',
         startDate: '2026-12-23', startTime: '09:00',
         endDate: '2026-12-27', endTime: '20:00',
-        host: '미식여행', status: '마감', category: '해외여행',
+        host: '미식여행', capacity: '', status: '마감', category: '해외여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -880,7 +1009,7 @@
         title: '11박 12일 중국 운남성 자유여행',
         startDate: '2026-12-24', startTime: '09:00',
         endDate: '2027-01-04', endTime: '20:00',
-        host: '봄빛', status: '남자 모집중', category: '해외여행',
+        host: '봄빛', capacity: '', status: '남자 모집중', category: '해외여행',
         isPinned: true, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -891,7 +1020,7 @@
         title: '도선사 해돋이 모임',
         startDate: '2027-01-01', startTime: '06:00',
         endDate: '2027-01-01', endTime: '11:00',
-        host: '최경주', status: '모집중', category: '등산',
+        host: '최경주', capacity: '', status: '모집중', category: '등산',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -900,7 +1029,7 @@
         title: '합정역 조개구이 무한리필 모임',
         startDate: '2027-01-02', startTime: '18:00',
         endDate: '2027-01-02', endTime: '21:30',
-        host: '미식여행', status: '마감', category: '모임',
+        host: '미식여행', capacity: '', status: '마감', category: '모임',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -909,7 +1038,7 @@
         title: '종로 나트랑여행 뒷풀이 모임',
         startDate: '2027-01-09', startTime: '18:00',
         endDate: '2027-01-09', endTime: '22:00',
-        host: '최경주', status: '모집중', category: '모임',
+        host: '최경주', capacity: '', status: '모집중', category: '모임',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -918,7 +1047,7 @@
         title: '제주도 여행',
         startDate: '2027-01-15', startTime: '09:00',
         endDate: '2027-01-17', endTime: '20:00',
-        host: '유호덕', status: '모집중', category: '국내여행',
+        host: '유호덕', capacity: '', status: '모집중', category: '국내여행',
         isPinned: true, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -927,7 +1056,7 @@
         title: '예술의 전당 미라 봉인된 신비 전시회 모임',
         startDate: '2027-01-17', startTime: '14:00',
         endDate: '2027-01-17', endTime: '18:00',
-        host: '미식여행', status: '모집중', category: '전시/공연',
+        host: '미식여행', capacity: '', status: '모집중', category: '전시/공연',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -936,7 +1065,7 @@
         title: '군산 2박 3일 여행',
         startDate: '2027-01-17', startTime: '09:00',
         endDate: '2027-01-19', endTime: '19:00',
-        host: '최경주', status: '모집중', category: '국내여행',
+        host: '최경주', capacity: '', status: '모집중', category: '국내여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -945,7 +1074,7 @@
         title: '겨울 미식여행(대부도)',
         startDate: '2027-01-23', startTime: '10:00',
         endDate: '2027-01-24', endTime: '17:00',
-        host: '미식여행', status: '준비중', category: '국내여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '국내여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -956,7 +1085,7 @@
         title: '호주 시드니 멜버른 퍼스& 태즈메니아 13박 14일 자유여행',
         startDate: '2027-02-04', startTime: '09:00',
         endDate: '2027-02-17', endTime: '20:00',
-        host: '미식여행', status: '마감', category: '해외여행',
+        host: '미식여행', capacity: '', status: '마감', category: '해외여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -965,7 +1094,7 @@
         title: '신입환영 티타임(장소 미정)',
         startDate: '2027-02-21', startTime: '14:00',
         endDate: '2027-02-21', endTime: '17:00',
-        host: '미식여행', status: '준비중', category: '모임',
+        host: '미식여행', capacity: '', status: '준비중', category: '모임',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -976,7 +1105,7 @@
         title: '예술의 전당 우피치미술관 특별전 모임',
         startDate: '2027-03-07', startTime: '14:00',
         endDate: '2027-03-07', endTime: '18:00',
-        host: '미식여행', status: '모집중', category: '전시/공연',
+        host: '미식여행', capacity: '', status: '모집중', category: '전시/공연',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -985,7 +1114,7 @@
         title: '2027 지구별여행자 정기해외여행(3박 5일) 베트남 빈히만&판랑',
         startDate: '2027-03-18', startTime: '09:00',
         endDate: '2027-03-22', endTime: '20:00',
-        host: '미식여행', status: '마감', category: '해외여행',
+        host: '미식여행', capacity: '', status: '마감', category: '해외여행',
         isPinned: true, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -996,7 +1125,7 @@
         title: '고군산섬잇길 여행(1박 2일)',
         startDate: '2027-04-01', startTime: '09:00',
         endDate: '2027-04-02', endTime: '18:00',
-        host: '미식여행', status: '준비중', category: '국내여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '국내여행',
         isPinned: false, isTBD: true, imageUrl: '',
         notes: '일정 미정'
       },
@@ -1007,7 +1136,7 @@
         title: '일본 야마나시&시즈오카 렌트카 여행(3박 4일)',
         startDate: '2027-05-06', startTime: '09:00',
         endDate: '2027-05-09', endTime: '20:00',
-        host: '미식여행', status: '준비중', category: '해외여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '해외여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -1016,7 +1145,7 @@
         title: '우즈베키스탄 자유여행',
         startDate: '2027-05-23', startTime: '09:00',
         endDate: '2027-05-29', endTime: '20:00',
-        host: '최경주', status: '모집중', category: '해외여행',
+        host: '최경주', capacity: '', status: '모집중', category: '해외여행',
         isPinned: true, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -1027,7 +1156,7 @@
         title: '11박 12일 코카서스3국(조지아 아제르바이잔 아르메니아) 자유여행',
         startDate: '2027-09-30', startTime: '09:00',
         endDate: '2027-10-12', endTime: '20:00',
-        host: '미식여행', status: '준비중', category: '해외여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '해외여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -1038,7 +1167,7 @@
         title: '중국 충쭤 계림 자유여행(5박 6일)',
         startDate: '2027-11-01', startTime: '09:00',
         endDate: '2027-11-06', endTime: '20:00',
-        host: '미식여행', status: '준비중', category: '해외여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '해외여행',
         isPinned: false, isTBD: true, imageUrl: '',
         notes: ''
       },
@@ -1049,7 +1178,7 @@
         title: '2027 지구별여행자 송년회 예정',
         startDate: '2027-12-18', startTime: '18:00',
         endDate: '2027-12-18', endTime: '22:00',
-        host: '미식여행', status: '준비중', category: '모임',
+        host: '미식여행', capacity: '', status: '준비중', category: '모임',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -1060,7 +1189,7 @@
         title: '9박 10일 설연휴 여행(미정)',
         startDate: '2028-01-22', startTime: '09:00',
         endDate: '2028-01-31', endTime: '20:00',
-        host: '미식여행', status: '준비중', category: '해외여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '해외여행',
         isPinned: false, isTBD: false, imageUrl: '',
         notes: ''
       },
@@ -1071,7 +1200,7 @@
         title: '산티아고 순례길 종주(예정)',
         startDate: '2028-09-01', startTime: '09:00',
         endDate: '2028-09-30', endTime: '20:00',
-        host: '미식여행', status: '준비중', category: '해외여행',
+        host: '미식여행', capacity: '', status: '준비중', category: '해외여행',
         isPinned: false, isTBD: true, imageUrl: '',
         notes: ''
       }
@@ -1117,6 +1246,40 @@
       return `${formatDateWithDay(startDate, includeYear)} ~ ${formatDateWithDay(end, showEndYear)}`;
     }
 
+    // 당일이 아닌 경우 전체 일정 기간 자동 계산 (예: 2박 3일, 11박 12일)
+    function getDurationText(startDate, endDate, isTBD = false) {
+      if (isTBD || !startDate || !endDate) return '';
+      const nights = Math.round((parseYMD(endDate) - parseYMD(startDate)) / 86400000);
+      if (nights <= 0) return '';
+      return `${nights}박 ${nights + 1}일`;
+    }
+
+    function getDurationBadgeHtml(ev, style = 'light') {
+      const dur = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
+      if (!dur) return '';
+      if (style === 'bar') {
+        return `<span class="hidden lg:inline-flex ui-badge-sm bg-amber-300 text-slate-950">${dur}</span>`;
+      }
+      return `<span class="ui-badge bg-amber-100 text-amber-900 border border-amber-200/80">${dur}</span>`;
+    }
+
+    // 모집인원 포맷 (미입력 시 '미정' 자동 표시, 숫자만 입력 시 'N명')
+    function formatCapacity(cap) {
+      const trimmed = String(cap ?? '').trim();
+      if (!trimmed) return '미정';
+      if (/^\d+$/.test(trimmed)) return `${trimmed}명`;
+      return trimmed;
+    }
+
+    function getCapacityBadgeHtml(ev, compact = false) {
+      const cap = formatCapacity(ev.capacity);
+      const isUndecided = cap === '미정';
+      if (compact) {
+        return `<span class="ui-badge ${isUndecided ? 'bg-slate-100 text-slate-500' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'}">👥 ${escapeHtml(cap)}</span>`;
+      }
+      return `<span class="ui-badge ${isUndecided ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'}">👥 모집인원: ${escapeHtml(cap)}</span>`;
+    }
+
     const now = new Date();
     const todayStr = formatDateYMD(now);
 
@@ -1130,7 +1293,14 @@
       cursorDate: new Date(now.getFullYear(), now.getMonth(), 1),
       selectedCategory: 'ALL',
       searchQuery: '',
+      // Statistics Filter State
+      statsPeriodType: 'year', // 'year' | 'monthRange' | 'custom'
       statsYear: 'ALL',
+      statsRangeYear: '2027',
+      statsStartMonth: 1,
+      statsEndMonth: 3,
+      statsStartDate: '2027-01-01',
+      statsEndDate: '2027-03-31',
       statsMode: 'include', // 'include' (미식여행 포함) | 'exclude' (미식여행 제외)
       uploadedImageBase64: '',
       confirmCallback: null
@@ -1138,7 +1308,7 @@
 
     function getDDayInfo(startDate, endDate, isTBD) {
       if (isTBD) {
-        return { label: '일정미정', cls: 'bg-amber-100 text-amber-800' };
+        return { label: '일정미정', cls: 'bg-amber-100 text-amber-800 border border-amber-200/80' };
       }
       const todayMid = parseYMD(todayStr);
       const startMid = parseYMD(startDate);
@@ -1149,13 +1319,56 @@
       if (diffStart > 0) {
         return {
           label: `D-${diffStart}`,
-          cls: diffStart <= 7 ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'
+          cls: diffStart <= 7
+            ? 'bg-rose-100 text-rose-700 border border-rose-200/80'
+            : 'bg-sky-100 text-sky-800 border border-sky-200/80'
         };
       }
       if (diffEnd >= 0) {
-        return { label: diffStart === 0 ? 'D-Day' : '진행중', cls: 'bg-emerald-100 text-emerald-700' };
+        return { label: diffStart === 0 ? 'D-Day' : '진행중', cls: 'bg-emerald-100 text-emerald-800 border border-emerald-200/80' };
       }
-      return { label: `D+${Math.abs(diffStart)}`, cls: 'bg-slate-200 text-slate-500' };
+      return { label: `D+${Math.abs(diffStart)}`, cls: 'bg-slate-200 text-slate-600' };
+    }
+
+    // 신규 등록 후 3일간 NEW 표시 여부 판별
+    function isNewSchedule(ev) {
+      if (!ev || ev.status === '취소') return false;
+      let createdMs = null;
+      if (ev.createdAt) {
+        createdMs = new Date(ev.createdAt).getTime();
+      } else if (typeof ev.id === 'string') {
+        const m = ev.id.match(/^ev-(\d{13})$/);
+        if (m) createdMs = Number(m[1]);
+      }
+      if (!createdMs || Number.isNaN(createdMs)) return false;
+      const elapsed = Date.now() - createdMs;
+      return elapsed >= 0 && elapsed <= NEW_BADGE_DAYS * 24 * 60 * 60 * 1000;
+    }
+
+    function getNewBadgeHtml(ev, compact = false) {
+      if (!isNewSchedule(ev)) return '';
+      if (compact) {
+        return `<span class="ui-badge-sm bg-violet-600 text-white ring-1 ring-white/80">NEW</span>`;
+      }
+      return `<span class="ui-badge bg-violet-600 text-white shadow-2xs">NEW</span>`;
+    }
+
+    // D-7 이하 + 모집중(마감/준비중/취소 제외) 여부 판별
+    function isUrgentClosingSoon(ev) {
+      if (!ev || ev.isTBD || !ev.startDate) return false;
+      if (!RECRUITING_STATUSES.includes(ev.status)) return false;
+      const todayMid = parseYMD(todayStr);
+      const startMid = parseYMD(ev.startDate);
+      const diffStart = Math.round((startMid - todayMid) / 86400000);
+      return diffStart >= 0 && diffStart <= 7;
+    }
+
+    function getUrgentBadgeHtml(ev, compact = false) {
+      if (!isUrgentClosingSoon(ev)) return '';
+      if (compact) {
+        return `<span class="ui-badge-sm badge-urgent bg-rose-600 text-white ring-1 ring-white/80">🔥 마감임박</span>`;
+      }
+      return `<span class="ui-badge badge-urgent bg-rose-600 text-white shadow-2xs">🔥 마감임박</span>`;
     }
 
     function getCategoryColor(categoryName) {
@@ -1165,14 +1378,36 @@
 
     function getStatusStyle(status) {
       switch (status) {
-        case '모집중': return 'bg-emerald-100 text-emerald-700';
-        case '남자 모집중': return 'bg-sky-100 text-sky-700';
-        case '여자 모집중': return 'bg-rose-100 text-rose-700';
-        case '준비중': return 'bg-amber-100 text-amber-800';
+        case '모집중': return 'bg-emerald-100 text-emerald-800 border border-emerald-200/80';
+        case '남자 모집중': return 'bg-sky-100 text-sky-800 border border-sky-200/80';
+        case '여자 모집중': return 'bg-rose-100 text-rose-800 border border-rose-200/80';
+        case '준비중': return 'bg-amber-100 text-amber-800 border border-amber-200/80';
         case '마감': return 'bg-slate-200 text-slate-600';
         case '취소': return 'bg-red-100 text-red-700 line-through';
         default: return 'bg-slate-100 text-slate-600';
       }
+    }
+
+    // 통일된 배지 그룹 생성기 (NEW · 🔥 마감임박 · 카테고리 · 상태 · D-Day)
+    function renderUnifiedBadgeRow(ev, { showCategory = false, showDDay = true, showPinned = false } = {}) {
+      const color = getCategoryColor(ev.category);
+      const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+      const parts = [];
+      if (showPinned && ev.isPinned) {
+        parts.push(`<span class="ui-badge bg-teal-100 text-teal-800 border border-teal-200/80">📌 공지</span>`);
+      }
+      const newBadge = getNewBadgeHtml(ev);
+      if (newBadge) parts.push(newBadge);
+      const urgentBadge = getUrgentBadgeHtml(ev);
+      if (urgentBadge) parts.push(urgentBadge);
+      if (showCategory) {
+        parts.push(`<span class="ui-badge text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>`);
+      }
+      parts.push(`<span class="ui-badge ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>`);
+      if (showDDay) {
+        parts.push(`<span class="ui-badge font-mono ${dday.cls}">${dday.label}</span>`);
+      }
+      return `<div class="flex flex-wrap items-center gap-1.5">${parts.join('')}</div>`;
     }
 
     function escapeHtml(str) {
@@ -1229,6 +1464,16 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function updateFormDurationPreview() {
+      const preview = document.getElementById('f-duration-preview');
+      if (!preview) return;
+      const s = document.getElementById('f-start-date')?.value;
+      const e = document.getElementById('f-end-date')?.value;
+      const isTBD = document.getElementById('f-tbd')?.checked;
+      const dur = getDurationText(s, e, isTBD);
+      preview.textContent = dur ? `(${dur})` : '';
     }
 
     // =========================================================================
@@ -1315,7 +1560,6 @@
             await signInAnonymously(auth);
           }
         } catch {
-          // Fallback to anonymous sign-in if custom token fails
           await signInAnonymously(auth);
         }
 
@@ -1328,12 +1572,10 @@
           return;
         }
 
-        // Strict public data paths
         const schedulesCol = collection(db, 'artifacts', appId, 'public', 'data', 'schedules');
         const categoriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
         const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'appConfig');
 
-        // Verify Firestore read/write access before enabling cloud sync
         const [schedSnap, catSnap] = await Promise.all([getDocs(schedulesCol), getDocs(categoriesCol)]);
         useFirestore = true;
 
@@ -1347,7 +1589,6 @@
             await setDoc(doc(schedulesCol, item.id), item);
           }
         } else {
-          // Migrate any existing '운영진' host records in Firestore to '미식여행'
           for (const d of schedSnap.docs) {
             const data = d.data();
             if (data.host === '운영진') {
@@ -1356,7 +1597,6 @@
           }
         }
 
-        // Real-time listeners
         onSnapshot(
           categoriesCol,
           (snap) => {
@@ -1513,7 +1753,7 @@
         return s.isTBD || end >= todayStr;
       }).length;
       const recruiting = validSchedules.filter(s =>
-        ['모집중', '남자 모집중', '여자 모집중'].includes(s.status)
+        RECRUITING_STATUSES.includes(s.status)
       ).length;
 
       document.getElementById('stat-upcoming').textContent = `${upcoming}건`;
@@ -1553,7 +1793,6 @@
         });
       });
 
-      // Also sync Admin form category select
       const fCat = document.getElementById('f-category');
       if (fCat) {
         const prev = fCat.value;
@@ -1578,34 +1817,48 @@
 
       grid.innerHTML = pinned.map(ev => {
         const color = getCategoryColor(ev.category);
-        const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
         const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, false);
+        const durationBadge = getDurationBadgeHtml(ev);
+        const capBadge = getCapacityBadgeHtml(ev, true);
+        const urgent = isUrgentClosingSoon(ev);
+        const isNew = isNewSchedule(ev);
+        const cardBorder = urgent
+          ? 'border-rose-300 ring-1 ring-rose-200/80'
+          : isNew
+            ? 'border-violet-300 ring-1 ring-violet-200/70'
+            : 'border-slate-200/90';
 
         return `
-          <div data-event-id="${ev.id}" class="event-clickable group bg-white rounded-2xl border border-slate-200/90 hover:border-teal-400 hover:shadow-md transition p-3.5 flex flex-col justify-between cursor-pointer">
+          <div data-event-id="${ev.id}" class="event-clickable group bg-white rounded-2xl border ${cardBorder} hover:border-teal-400 hover:shadow-md transition p-3.5 flex flex-col justify-between cursor-pointer">
             <div>
+              <!-- Unified Top Badge Row -->
+              <div class="mb-2.5">
+                ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
+              </div>
               <div class="flex items-start gap-3">
                 ${ev.imageUrl
                   ? `<img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100" />`
                   : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white font-extrabold text-sm shadow-xs" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
                 }
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
-                  </div>
                   <h3 class="text-[15px] sm:text-base font-extrabold ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900 group-hover:text-teal-700'} line-clamp-2 leading-snug">${escapeHtml(ev.title)}</h3>
                 </div>
               </div>
-              <!-- Prominent Date + Day of Week right below title -->
-              <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-100 flex items-center gap-1.5 text-sm sm:text-[15px] font-mono font-extrabold text-sky-900">
-                <span class="text-xs">📅</span>
-                <span class="truncate">${dateLabel}</span>
+              <!-- Prominent Date + Day of Week + Duration right below title -->
+              <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-100 flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 text-sm sm:text-[15px] font-mono font-extrabold text-sky-900 min-w-0">
+                  <span class="text-xs">📅</span>
+                  <span class="truncate">${dateLabel}</span>
+                </div>
+                ${durationBadge}
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span class="font-bold text-slate-600">${escapeHtml(ev.category)}</span>
-              <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline truncate max-w-[120px]">👤 ${escapeHtml(ev.host)}</button>
+            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-slate-600 shrink-0">${escapeHtml(ev.category)}</span>
+                ${capBadge}
+              </div>
+              <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline truncate max-w-[110px]">👤 ${escapeHtml(ev.host)}</button>
             </div>
           </div>
         `;
@@ -1633,7 +1886,8 @@
         ev.host.toLowerCase().includes(q) ||
         ev.category.toLowerCase().includes(q) ||
         ev.status.toLowerCase().includes(q) ||
-        ev.startDate.includes(q)
+        ev.startDate.includes(q) ||
+        formatCapacity(ev.capacity).toLowerCase().includes(q)
       ).sort((a, b) => a.startDate.localeCompare(b.startDate));
 
       document.getElementById('search-count-badge').textContent = `${matches.length}건`;
@@ -1646,23 +1900,29 @@
 
       list.innerHTML = matches.map(ev => {
         const color = getCategoryColor(ev.category);
-        const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
         const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+        const durationBadge = getDurationBadgeHtml(ev);
+        const capBadge = getCapacityBadgeHtml(ev);
+        const urgent = isUrgentClosingSoon(ev);
+        const isNew = isNewSchedule(ev);
+        const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
         return `
-          <div data-event-id="${ev.id}" class="event-clickable bg-slate-50 hover:bg-sky-50/50 border border-slate-200 rounded-2xl p-4 flex gap-3.5 cursor-pointer transition">
+          <div data-event-id="${ev.id}" class="event-clickable bg-slate-50 hover:bg-sky-50/50 border ${cardBorder} rounded-2xl p-4 flex gap-3.5 cursor-pointer transition">
             ${ev.imageUrl
               ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />`
               : `<div class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
             }
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
+              <div class="mb-1.5">
+                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
               </div>
               <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-              <div class="mt-1.5 text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</div>
-              <div class="flex items-center justify-end mt-1.5 text-xs text-slate-600">
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
+                ${durationBadge}
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-600">
+                ${capBadge}
                 <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
               </div>
             </div>
@@ -1677,7 +1937,6 @@
     // 6. CALENDAR VIEWS (MONTH / WEEK / DAY) WITH MULTI-DAY CONNECTED BARS
     // =========================================================================
     function renderCalendar() {
-      // Update Top Calendar Tab active style
       document.querySelectorAll('.view-btn').forEach(btn => {
         const active = btn.dataset.view === state.view;
         btn.className = `view-btn py-3.5 sm:py-4 text-sm sm:text-base font-extrabold flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer ${
@@ -1687,7 +1946,6 @@
         }`;
       });
 
-      // Populate Year Jump Dropdown
       const yearSelect = document.getElementById('jump-year');
       const curY = state.cursorDate.getFullYear();
       const years = [2025, 2026, 2027, 2028, 2029, 2030];
@@ -1708,7 +1966,6 @@
 
       const filtered = getFilteredSchedules();
 
-      // Separate TBD events for this month
       const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
       const tbdEvents = filtered.filter(ev => ev.isTBD && ev.startDate.startsWith(monthPrefix));
       const tbdStrip = document.getElementById('month-tbd-strip');
@@ -1718,11 +1975,13 @@
         tbdList.innerHTML = tbdEvents.map(ev => {
           const color = getCategoryColor(ev.category);
           return `
-            <div data-event-id="${ev.id}" class="event-clickable inline-flex items-center gap-2 bg-white border border-amber-300 rounded-xl px-3.5 py-2 shadow-xs cursor-pointer hover:border-amber-500 transition">
+            <div data-event-id="${ev.id}" class="event-clickable inline-flex flex-wrap items-center gap-2 bg-white border border-amber-300 rounded-xl px-3.5 py-2 shadow-xs cursor-pointer hover:border-amber-500 transition">
               ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-7 h-7 rounded-lg object-cover" />` : `<span class="w-3 h-3 rounded-full" style="background-color:${color}"></span>`}
+              ${getNewBadgeHtml(ev)}
               <span class="text-sm sm:text-[15px] font-extrabold text-slate-900">${escapeHtml(ev.title)}</span>
-              <span class="text-xs sm:text-sm font-mono font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">${m + 1}월 미정</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+              <span class="ui-badge font-mono bg-amber-100 text-amber-800 border border-amber-200/80">${m + 1}월 미정</span>
+              <span class="ui-badge ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+              ${getCapacityBadgeHtml(ev, true)}
               <button data-host="${escapeHtml(ev.host)}" class="host-clickable text-xs font-bold text-sky-700 hover:underline">(${escapeHtml(ev.host)})</button>
             </div>
           `;
@@ -1732,7 +1991,6 @@
         tbdStrip.classList.add('hidden');
       }
 
-      // Build weeks array (Sunday to Saturday)
       const firstOfMonth = new Date(y, m, 1);
       const lastOfMonth = new Date(y, m + 1, 0);
       const startGrid = new Date(firstOfMonth);
@@ -1765,19 +2023,16 @@
         const wStartStr = formatDateYMD(week[0]);
         const wEndStr = formatDateYMD(week[6]);
 
-        // Find events overlapping this week
         const weekEvents = regularEvents.filter(ev => {
           const evEnd = ev.endDate || ev.startDate;
           return ev.startDate <= wEndStr && evEnd >= wStartStr;
         }).sort((a, b) => {
-          // Multi-day events first for clean connected bars
           const aDur = (parseYMD(a.endDate || a.startDate) - parseYMD(a.startDate));
           const bDur = (parseYMD(b.endDate || b.startDate) - parseYMD(b.startDate));
           if (bDur !== aDur) return bDur - aDur;
           return a.startDate.localeCompare(b.startDate);
         });
 
-        // Assign horizontal lanes and track overflow per day column (0..6)
         const lanes = [];
         const overflowCountByCol = Array(7).fill(0);
         const visiblePlaced = [];
@@ -1826,7 +2081,7 @@
 
         html += `<div class="min-h-[138px] sm:min-h-[168px] flex flex-col">`;
 
-        // Day numbers header row (larger date & day-of-week clarity)
+        // Day numbers header row
         html += `<div class="grid grid-cols-7">`;
         week.forEach((d, idx) => {
           const dStr = formatDateYMD(d);
@@ -1858,7 +2113,7 @@
         });
         html += `</div>`;
 
-        // Event bars grid (prominent date + day of week right next to title)
+        // Event bars grid (Unified compact badges: NEW, 마감임박, 기간, 날짜, 인원, 상태, D-Day)
         html += `<div class="grid grid-cols-7 gap-y-1.5 px-0.5 pb-2.5 flex-1 relative">`;
         visiblePlaced.forEach(p => {
           const { ev, startCol, span, laneIdx, isStartCap, isEndCap, isMultiDay } = p;
@@ -1866,24 +2121,32 @@
           const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
           const radiusCls = `${isStartCap ? 'rounded-l-lg ml-0.5' : 'rounded-l-none'} ${isEndCap ? 'rounded-r-lg mr-0.5' : 'rounded-r-none'}`;
           const barDateText = formatDateRangeWithDay(ev.startDate, ev.endDate, false, false);
+          const durText = getDurationText(ev.startDate, ev.endDate, false);
+          const capText = formatCapacity(ev.capacity);
+          const urgent = isUrgentClosingSoon(ev);
+          const isNew = isNewSchedule(ev);
+          const barRing = urgent ? 'ring-2 ring-rose-500' : isNew ? 'ring-2 ring-violet-400' : '';
 
           html += `
             <div
               data-event-id="${ev.id}"
               style="grid-column: ${startCol} / span ${span}; grid-row: ${laneIdx + 1}; background-color: ${ev.status === '취소' ? '#94a3b8' : color};"
-              class="event-clickable ${radiusCls} text-white px-2 py-1.5 text-xs sm:text-[13px] font-bold flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition shadow-xs overflow-hidden leading-tight ${ev.status === '취소' ? 'opacity-75' : ''}"
-              title="${escapeHtml(ev.title)} | ${barDateText} (${escapeHtml(ev.status)} / ${escapeHtml(ev.host)})"
+              class="event-clickable ${radiusCls} ${barRing} text-white px-2 py-1.5 text-xs sm:text-[13px] font-bold flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition shadow-xs overflow-hidden leading-tight ${ev.status === '취소' ? 'opacity-75' : ''}"
+              title="${isNew ? '[NEW] ' : ''}${urgent ? '[마감임박] ' : ''}${escapeHtml(ev.title)} | ${barDateText}${durText ? ` (${durText})` : ''} | 모집인원: ${capText} (${escapeHtml(ev.status)} / ${escapeHtml(ev.host)})"
             >
+              ${isStartCap ? getNewBadgeHtml(ev, true) : ''}
+              ${isStartCap ? getUrgentBadgeHtml(ev, true) : ''}
               ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-5 h-5 rounded object-cover shrink-0 border border-white/50" />` : ''}
               <span class="truncate font-extrabold ${ev.status === '취소' ? 'line-through' : ''}">${isMultiDay && !isStartCap ? '↳ ' : ''}${escapeHtml(ev.title)}</span>
-              ${isStartCap ? `<span class="hidden md:inline-block font-mono text-[11px] sm:text-xs font-extrabold bg-black/25 px-1.5 py-0.5 rounded shrink-0">${barDateText}</span>` : ''}
-              <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-black/20 text-[10px] font-bold shrink-0 ml-auto">${escapeHtml(ev.status)}</span>
-              ${isStartCap ? `<span class="hidden xl:inline-block font-mono text-[10px] bg-white/25 px-1.5 py-0.5 rounded shrink-0">${dday.label}</span>` : ''}
+              ${isStartCap ? getDurationBadgeHtml(ev, 'bar') : ''}
+              ${isStartCap ? `<span class="hidden md:inline-flex ui-badge-sm font-mono bg-black/25 text-white">${barDateText}</span>` : ''}
+              ${isStartCap ? `<span class="hidden xl:inline-flex ui-badge-sm bg-white/20 text-white">👥${escapeHtml(capText)}</span>` : ''}
+              <span class="hidden sm:inline-flex ui-badge-sm bg-black/25 text-white ml-auto">${escapeHtml(ev.status)}</span>
+              ${isStartCap ? `<span class="hidden xl:inline-flex ui-badge-sm font-mono bg-white/25 text-white">${dday.label}</span>` : ''}
             </div>
           `;
         });
 
-        // Overflow "+N건 더보기" badges for crowded days
         if (hasAnyOverflow) {
           week.forEach((d, colIdx) => {
             const extra = overflowCountByCol[colIdx];
@@ -1946,24 +2209,32 @@
           <div class="rounded-2xl border ${isToday ? 'border-sky-400 bg-sky-50/30' : 'border-slate-200 bg-slate-50/40'} p-3 flex flex-col min-h-[220px]">
             <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200/70">
               <span class="text-base font-extrabold ${i === 0 ? 'text-rose-500' : i === 6 ? 'text-sky-600' : 'text-slate-900'}">${d.getMonth() + 1}.${d.getDate()}(${DAY_NAMES[i]})</span>
-              ${isToday ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white">오늘</span>` : ''}
+              ${isToday ? `<span class="ui-badge bg-sky-600 text-white">오늘</span>` : ''}
             </div>
             <div class="space-y-2.5 flex-1">
               ${dayEvents.length === 0 ? `<div class="text-xs text-slate-400 text-center py-8">일정 없음</div>` : dayEvents.map(ev => {
                 const color = getCategoryColor(ev.category);
-                const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
                 const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, false, false);
+                const durationBadge = getDurationBadgeHtml(ev);
+                const capBadge = getCapacityBadgeHtml(ev, true);
+                const urgent = isUrgentClosingSoon(ev);
+                const isNew = isNewSchedule(ev);
+                const cardBorder = urgent
+                  ? 'border-rose-300 ring-1 ring-rose-200/80'
+                  : isNew
+                    ? 'border-violet-300 ring-1 ring-violet-200/70'
+                    : 'border-slate-200';
                 return `
-                  <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-xl border border-slate-200 hover:border-sky-400 p-2.5 shadow-xs cursor-pointer transition space-y-2">
+                  <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-xl border ${cardBorder} hover:border-sky-400 p-2.5 shadow-xs cursor-pointer transition space-y-2">
                     ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-2 w-full rounded-full" style="background-color:${color}"></div>`}
-                    <div class="flex flex-wrap gap-1">
-                      <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
-                      <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
-                    </div>
+                    ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
                     <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-                    <div class="text-xs sm:text-[13px] font-mono font-extrabold text-sky-800 bg-sky-50 px-2 py-1 rounded-lg">📅 ${dateLabel}</div>
-                    <div class="flex items-center justify-between text-xs text-slate-500">
-                      <span class="font-mono">${ev.startTime || '09:00'}~</span>
+                    <div class="text-xs sm:text-[13px] font-mono font-extrabold text-sky-800 bg-sky-50 px-2 py-1 rounded-lg flex flex-wrap items-center justify-between gap-1">
+                      <span>📅 ${dateLabel}</span>
+                      ${durationBadge}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+                      ${capBadge}
                       <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
                     </div>
                   </div>
@@ -2008,30 +2279,39 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${dayEvents.map(ev => {
             const color = getCategoryColor(ev.category);
-            const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
             const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+            const durationBadge = getDurationBadgeHtml(ev);
+            const capBadge = getCapacityBadgeHtml(ev);
+            const urgent = isUrgentClosingSoon(ev);
+            const isNew = isNewSchedule(ev);
+            const cardBorder = urgent
+              ? 'border-rose-300 ring-1 ring-rose-200/80'
+              : isNew
+                ? 'border-violet-300 ring-1 ring-violet-200/70'
+                : 'border-slate-200';
             return `
-              <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-2xl border border-slate-200 hover:border-sky-400 hover:shadow-md overflow-hidden cursor-pointer transition flex flex-col">
+              <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 hover:shadow-md overflow-hidden cursor-pointer transition flex flex-col">
                 ${ev.imageUrl
                   ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-48 object-cover" />`
                   : `<div class="h-3.5 w-full" style="background-color:${color}"></div>`
                 }
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                   <div>
-                    <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${dday.cls}">${dday.label}</span>
+                    <div class="mb-2.5">
+                      ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
                     </div>
                     <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</h3>
-                    <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-sm sm:text-base font-mono font-extrabold text-sky-900">
-                      <span>📅 ${dateLabel}</span>
-                      <span class="text-xs text-sky-600 font-bold">(${ev.startTime || '09:00'} ~ ${ev.endTime || '18:00'})</span>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-sm sm:text-base font-mono font-extrabold text-sky-900">
+                        <span>📅 ${dateLabel}</span>
+                        <span class="text-xs text-sky-600 font-bold">(${ev.startTime || '09:00'} ~ ${ev.endTime || '18:00'})</span>
+                      </div>
+                      ${durationBadge}
                     </div>
                     ${ev.notes ? `<p class="text-sm text-slate-600 mt-2.5 line-clamp-2">${escapeHtml(ev.notes)}</p>` : ''}
                   </div>
-                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm">
-                    <span class="text-slate-400 font-semibold">주최자</span>
+                  <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    ${capBadge}
                     <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)} →</button>
                   </div>
                 </div>
@@ -2064,6 +2344,7 @@
     function openDetailModal(ev) {
       const color = getCategoryColor(ev.category);
       const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+      const durText = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
 
       const banner = document.getElementById('detail-banner');
       const img = document.getElementById('detail-img');
@@ -2075,18 +2356,29 @@
         banner.style.background = `linear-gradient(135deg, ${color}, #0f172a)`;
       }
 
+      document.getElementById('detail-new-badge').classList.toggle('hidden', !isNewSchedule(ev));
+      document.getElementById('detail-urgent-badge').classList.toggle('hidden', !isUrgentClosingSoon(ev));
+
       const catBadge = document.getElementById('detail-cat-badge');
       catBadge.textContent = ev.category;
       catBadge.style.backgroundColor = color;
 
       const statusBadge = document.getElementById('detail-status-badge');
       statusBadge.textContent = ev.status;
-      statusBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusStyle(ev.status)}`;
+      statusBadge.className = `ui-badge ${getStatusStyle(ev.status)}`;
 
       document.getElementById('detail-dday-badge').textContent = dday.label;
       document.getElementById('detail-title').textContent = ev.title;
       document.getElementById('detail-date-highlight').textContent =
         `📅 ${formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true)}`;
+
+      const durBadge = document.getElementById('detail-duration-badge');
+      if (durText) {
+        durBadge.textContent = durText;
+        durBadge.classList.remove('hidden');
+      } else {
+        durBadge.classList.add('hidden');
+      }
 
       document.getElementById('detail-start').textContent = ev.isTBD
         ? `${ev.startDate.slice(0, 7).replace('-', '.')} (날짜 미정)`
@@ -2095,6 +2387,7 @@
         ? '추후 확정'
         : `${formatDateWithDay(ev.endDate || ev.startDate, true)} ${ev.endTime || ''}`;
       document.getElementById('detail-host-name').textContent = ev.host;
+      document.getElementById('detail-capacity').textContent = `👥 ${formatCapacity(ev.capacity)}`;
 
       const hostBtn = document.getElementById('detail-host-btn');
       hostBtn.onclick = () => {
@@ -2132,21 +2425,28 @@
       const list = document.getElementById('host-modal-list');
       list.innerHTML = hostEvents.map(ev => {
         const color = getCategoryColor(ev.category);
-        const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
         const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+        const durationBadge = getDurationBadgeHtml(ev);
+        const capBadge = getCapacityBadgeHtml(ev, true);
+        const urgent = isUrgentClosingSoon(ev);
+        const isNew = isNewSchedule(ev);
+        const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
         return `
-          <div data-event-id="${ev.id}" class="host-ev-item bg-white rounded-2xl border border-slate-200 hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition">
+          <div data-event-id="${ev.id}" class="host-ev-item bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition">
             ${ev.imageUrl
               ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
               : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
             }
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
+                ${capBadge}
               </div>
               <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-              <div class="mt-1 text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
+                ${durationBadge}
+              </div>
             </div>
           </div>
         `;
@@ -2180,23 +2480,29 @@
       } else {
         body.innerHTML = dayEvents.map(ev => {
           const color = getCategoryColor(ev.category);
-          const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
           const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+          const durationBadge = getDurationBadgeHtml(ev);
+          const capBadge = getCapacityBadgeHtml(ev, true);
+          const urgent = isUrgentClosingSoon(ev);
+          const isNew = isNewSchedule(ev);
+          const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
           return `
-            <div data-event-id="${ev.id}" class="day-modal-item bg-white rounded-2xl border border-slate-200 hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+            <div data-event-id="${ev.id}" class="day-modal-item bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
               ${ev.imageUrl
                 ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
                 : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
               }
               <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                  <span class="px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
-                  <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
-                  <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
+                  ${capBadge}
                 </div>
                 <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
-                  <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
+                    ${durationBadge}
+                  </div>
                   <button data-host="${escapeHtml(ev.host)}" class="day-modal-host text-xs font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
                 </div>
               </div>
@@ -2232,7 +2538,6 @@
       const schedCountEl = document.getElementById('admin-schedule-count');
       const catListEl = document.getElementById('admin-category-list');
 
-      // Sync Cancelled Display Toggle UI
       const toggleInput = document.getElementById('toggle-show-cancelled');
       const toggleLabel = document.getElementById('toggle-show-cancelled-label');
       if (toggleInput && toggleLabel) {
@@ -2252,6 +2557,8 @@
         schedListEl.innerHTML = sortedSchedules.map(ev => {
           const color = getCategoryColor(ev.category);
           const dateText = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+          const durText = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
+          const capText = formatCapacity(ev.capacity);
 
           return `
             <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -2261,14 +2568,13 @@
                   : `<span class="w-3 h-10 rounded-full shrink-0" style="background-color:${color}"></span>`
                 }
                 <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-                    ${ev.isPinned ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-700 text-[10px] font-bold">📌 공지</span>` : ''}
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: false, showPinned: true })}
                     <span class="text-xs font-mono font-bold text-sky-800">${dateText}</span>
+                    ${durText ? `<span class="ui-badge-sm bg-amber-100 text-amber-900">${durText}</span>` : ''}
                   </div>
                   <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(ev.title)}</div>
-                  <div class="text-[11px] text-slate-500">주최: ${escapeHtml(ev.host)}</div>
+                  <div class="text-[11px] text-slate-500">주최: ${escapeHtml(ev.host)} · 모집인원: <strong class="text-indigo-700">${escapeHtml(capText)}</strong></div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
@@ -2292,7 +2598,6 @@
         });
       }
 
-      // Render Category List
       catListEl.innerHTML = state.categories.map(cat => {
         const count = state.schedules.filter(s => s.category === cat.name).length;
         return `
@@ -2334,56 +2639,120 @@
 
     function renderAdminStats() {
       const yearSelect = document.getElementById('stats-year-select');
+      const rangeYearSelect = document.getElementById('stats-range-year');
+      const startMonthSelect = document.getElementById('stats-start-month');
+      const endMonthSelect = document.getElementById('stats-end-month');
+      const startDateInput = document.getElementById('stats-start-date');
+      const endDateInput = document.getElementById('stats-end-date');
+
       const kpiGrid = document.getElementById('stats-kpi-grid');
       const catBars = document.getElementById('stats-category-bars');
       const hostTbody = document.getElementById('stats-host-tbody');
       const hostCountEl = document.getElementById('stats-host-count');
       const excludedBadge = document.getElementById('stats-excluded-cancelled-badge');
       const modeIndicator = document.getElementById('stats-mode-indicator');
+      const periodSubtitle = document.getElementById('stats-period-subtitle');
 
       if (!yearSelect || !kpiGrid || !catBars || !hostTbody) return;
 
-      // 1. Dynamically build year list from all schedules
       const yearsSet = new Set();
       state.schedules.forEach(ev => {
         if (ev.startDate && ev.startDate.length >= 4) {
           yearsSet.add(ev.startDate.slice(0, 4));
         }
       });
+      if (yearsSet.size === 0) yearsSet.add(String(now.getFullYear()));
       const sortedYears = Array.from(yearsSet).sort();
+
       if (state.statsYear !== 'ALL' && !yearsSet.has(state.statsYear)) {
         state.statsYear = 'ALL';
       }
+      if (!yearsSet.has(state.statsRangeYear)) {
+        state.statsRangeYear = sortedYears[0];
+      }
+
       yearSelect.innerHTML = `<option value="ALL" ${state.statsYear === 'ALL' ? 'selected' : ''}>전체 연도 누적</option>` +
         sortedYears.map(y => `<option value="${y}" ${state.statsYear === y ? 'selected' : ''}>${y}년</option>`).join('');
 
-      // 2. Sync Include / Exclude 미식여행 mode buttons
+      if (rangeYearSelect) {
+        rangeYearSelect.innerHTML = sortedYears.map(y =>
+          `<option value="${y}" ${state.statsRangeYear === y ? 'selected' : ''}>${y}년</option>`
+        ).join('');
+      }
+      if (startMonthSelect) startMonthSelect.value = String(state.statsStartMonth);
+      if (endMonthSelect) endMonthSelect.value = String(state.statsEndMonth);
+      if (startDateInput) startDateInput.value = state.statsStartDate;
+      if (endDateInput) endDateInput.value = state.statsEndDate;
+
+      document.querySelectorAll('.stats-period-btn').forEach(btn => {
+        const active = btn.dataset.periodType === state.statsPeriodType;
+        btn.className = `stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+          active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+      ['year', 'monthRange', 'custom'].forEach(pType => {
+        const panel = document.getElementById(`stats-panel-${pType}`);
+        if (panel) panel.classList.toggle('hidden', pType !== state.statsPeriodType);
+      });
+
       document.querySelectorAll('.stats-mode-btn').forEach(btn => {
         const active = btn.dataset.statsMode === state.statsMode;
         btn.className = `stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
           active ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
         }`;
       });
-      if (modeIndicator) {
-        modeIndicator.textContent = state.statsMode === 'include' ? '미식여행 포함 기준' : '미식여행 제외 기준';
+
+      let periodFiltered = [];
+      let periodLabel = '전체 연도';
+
+      if (state.statsPeriodType === 'year') {
+        periodFiltered = state.statsYear === 'ALL'
+          ? state.schedules
+          : state.schedules.filter(ev => ev.startDate && ev.startDate.startsWith(state.statsYear));
+        periodLabel = state.statsYear === 'ALL' ? '전체 연도' : `${state.statsYear}년`;
+      } else if (state.statsPeriodType === 'monthRange') {
+        const y = state.statsRangeYear;
+        const m1 = Math.min(Number(state.statsStartMonth), Number(state.statsEndMonth));
+        const m2 = Math.max(Number(state.statsStartMonth), Number(state.statsEndMonth));
+        const startYM = `${y}-${String(m1).padStart(2, '0')}`;
+        const endYM = `${y}-${String(m2).padStart(2, '0')}`;
+        periodFiltered = state.schedules.filter(ev => {
+          if (!ev.startDate || ev.startDate.length < 7) return false;
+          const evYM = ev.startDate.slice(0, 7);
+          return evYM >= startYM && evYM <= endYM;
+        });
+        periodLabel = m1 === m2 ? `${y}년 ${m1}월` : `${y}년 ${m1}~${m2}월`;
+      } else {
+        const d1 = state.statsStartDate;
+        const d2 = state.statsEndDate;
+        if (d1 && d2) {
+          const minD = d1 <= d2 ? d1 : d2;
+          const maxD = d1 <= d2 ? d2 : d1;
+          periodFiltered = state.schedules.filter(ev => ev.startDate && ev.startDate >= minD && ev.startDate <= maxD);
+          periodLabel = `${minD} ~ ${maxD}`;
+        } else {
+          periodFiltered = state.schedules;
+          periodLabel = '기간 미지정 (전체)';
+        }
       }
 
-      // 3. Filter schedules by year & exclude cancelled
-      const yearFiltered = state.statsYear === 'ALL'
-        ? state.schedules
-        : state.schedules.filter(ev => ev.startDate && ev.startDate.startsWith(state.statsYear));
+      if (modeIndicator) {
+        modeIndicator.textContent = `${periodLabel} · ${state.statsMode === 'include' ? '미식여행 포함' : '미식여행 제외'}`;
+      }
+      if (periodSubtitle) {
+        periodSubtitle.textContent = `조회 기간: ${periodLabel} (${state.statsMode === 'include' ? '미식여행 포함' : '미식여행 제외'})`;
+      }
 
-      const cancelledCount = yearFiltered.filter(ev => ev.status === '취소').length;
+      const cancelledCount = periodFiltered.filter(ev => ev.status === '취소').length;
       if (excludedBadge) {
         excludedBadge.textContent = `취소 제외: ${cancelledCount}건`;
       }
 
-      const validAll = yearFiltered.filter(ev => ev.status !== '취소');
+      const validAll = periodFiltered.filter(ev => ev.status !== '취소');
       const dataset = state.statsMode === 'exclude'
         ? validAll.filter(ev => (ev.host || '').trim() !== '미식여행')
         : validAll;
 
-      // Helper counts for both include/exclude comparison
       const totalValid = dataset.length;
       const travelCats = ['국내여행', '해외여행', '당일여행'];
       const travelCount = dataset.filter(ev => travelCats.includes(ev.category)).length;
@@ -2392,10 +2761,9 @@
       const meetingCount = dataset.filter(ev => ev.category === '모임').length;
       const otherCount = totalValid - travelCount - meetingCount;
 
-      // 4. Render KPI Summary Cards
       kpiGrid.innerHTML = `
         <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-xs">
-          <div class="text-[11px] font-bold text-slate-300">총 유효 일정 (${state.statsYear === 'ALL' ? '전체' : state.statsYear + '년'})</div>
+          <div class="text-[11px] font-bold text-slate-300 truncate">총 유효 일정 (${periodLabel})</div>
           <div class="text-2xl sm:text-3xl font-mono font-extrabold mt-1">${totalValid}<span class="text-sm font-sans font-bold ml-1">건</span></div>
           <div class="text-[11px] text-teal-300 mt-1 font-semibold">${state.statsMode === 'include' ? '미식여행 포함' : '미식여행 제외'}</div>
         </div>
@@ -2412,11 +2780,10 @@
         <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4">
           <div class="text-[11px] font-bold text-teal-700">참여 주최자 수</div>
           <div class="text-2xl sm:text-3xl font-mono font-extrabold text-teal-950 mt-1">${new Set(dataset.map(e => (e.host || '미지정').trim())).size}<span class="text-sm font-sans font-bold ml-1">명</span></div>
-          <div class="text-[11px] text-teal-700 mt-1 font-semibold">전체 누적 ${validAll.length}건 중</div>
+          <div class="text-[11px] text-teal-700 mt-1 font-semibold">기간 내 유효 ${validAll.length}건 중</div>
         </div>
       `;
 
-      // 5. Render Category Breakdown Bars
       const catCountsMap = new Map();
       state.categories.forEach(c => catCountsMap.set(c.name, { count: 0, color: c.color }));
       dataset.forEach(ev => {
@@ -2449,7 +2816,6 @@
         `;
       }).join('');
 
-      // 6. Render Host Ranking Table
       const hostMap = new Map();
       dataset.forEach(ev => {
         const hostName = (ev.host || '미지정').trim();
@@ -2482,7 +2848,7 @@
       if (hostCountEl) hostCountEl.textContent = `${hostRanking.length}명`;
 
       if (hostRanking.length === 0) {
-        hostTbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">해당 조건에 집계된 일정이 없습니다.</td></tr>`;
+        hostTbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">해당 기간에 집계된 일정이 없습니다.</td></tr>`;
       } else {
         hostTbody.innerHTML = hostRanking.map((r, idx) => {
           const rank = idx + 1;
@@ -2522,6 +2888,7 @@
 
       document.getElementById('f-title').value = ev.title || '';
       document.getElementById('f-host').value = ev.host || '';
+      document.getElementById('f-capacity').value = ev.capacity || '';
       document.getElementById('f-status').value = ev.status || '모집중';
       document.getElementById('f-category').value = ev.category || (state.categories[0]?.name || '기타');
       document.getElementById('f-tbd').checked = Boolean(ev.isTBD);
@@ -2532,6 +2899,7 @@
       document.getElementById('f-end-time').value = ev.endTime || '18:00';
       document.getElementById('f-notes').value = ev.notes || '';
       document.getElementById('f-image-file').value = '';
+      updateFormDurationPreview();
 
       state.uploadedImageBase64 = '';
       if (ev.imageUrl) {
@@ -2560,8 +2928,10 @@
       document.getElementById('f-end-date').value = todayStr;
       document.getElementById('f-start-time').value = '09:00';
       document.getElementById('f-end-time').value = '18:00';
+      document.getElementById('f-capacity').value = '';
       state.uploadedImageBase64 = '';
       document.getElementById('f-image-preview-wrap').classList.add('hidden');
+      updateFormDurationPreview();
     }
 
     // =========================================================================
@@ -2699,7 +3069,7 @@
               active ? 'border-sky-600 text-sky-700' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`;
           });
-          ['schedules', 'stats', 'categories', 'backup'].forEach(tab => {
+          ['schedules', 'categories', 'backup', 'stats'].forEach(tab => {
             document.getElementById(`admin-tab-${tab}`).classList.toggle('hidden', tab !== target);
           });
           if (target === 'stats') renderAdminStats();
@@ -2713,9 +3083,55 @@
         showToast(show ? '취소된 일정이 메인 화면에 표시됩니다.' : '취소된 일정이 메인 화면에서 숨겨집니다.');
       });
 
-      // Admin Stats Controls (Year & Include/Exclude 미식여행)
+      // Admin Stats Controls (Period Type, Year, Month Range, Custom Date, Mode)
+      document.querySelectorAll('.stats-period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statsPeriodType = btn.dataset.periodType;
+          renderAdminStats();
+        });
+      });
+
       document.getElementById('stats-year-select').addEventListener('change', (e) => {
         state.statsYear = e.target.value;
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-range-year').addEventListener('change', (e) => {
+        state.statsRangeYear = e.target.value;
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-start-month').addEventListener('change', (e) => {
+        state.statsStartMonth = Number(e.target.value);
+        if (state.statsEndMonth < state.statsStartMonth) {
+          state.statsEndMonth = state.statsStartMonth;
+        }
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-end-month').addEventListener('change', (e) => {
+        state.statsEndMonth = Number(e.target.value);
+        if (state.statsStartMonth > state.statsEndMonth) {
+          state.statsStartMonth = state.statsEndMonth;
+        }
+        renderAdminStats();
+      });
+
+      document.querySelectorAll('.stats-quarter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statsStartMonth = Number(btn.dataset.qStart);
+          state.statsEndMonth = Number(btn.dataset.qEnd);
+          renderAdminStats();
+        });
+      });
+
+      document.getElementById('stats-start-date').addEventListener('change', (e) => {
+        state.statsStartDate = e.target.value;
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-end-date').addEventListener('change', (e) => {
+        state.statsEndDate = e.target.value;
         renderAdminStats();
       });
 
@@ -2764,7 +3180,10 @@
         if (!endInput.value || endInput.value < e.target.value) {
           endInput.value = e.target.value;
         }
+        updateFormDurationPreview();
       });
+      document.getElementById('f-end-date').addEventListener('change', updateFormDurationPreview);
+      document.getElementById('f-tbd').addEventListener('change', updateFormDurationPreview);
 
       document.getElementById('schedule-form-reset').addEventListener('click', resetScheduleForm);
 
@@ -2774,6 +3193,7 @@
         const editId = document.getElementById('edit-schedule-id').value.trim();
         const title = document.getElementById('f-title').value.trim();
         const host = document.getElementById('f-host').value.trim();
+        const capacity = document.getElementById('f-capacity').value.trim();
         const status = document.getElementById('f-status').value;
         const category = document.getElementById('f-category').value;
         const isTBD = document.getElementById('f-tbd').checked;
@@ -2794,7 +3214,6 @@
           return;
         }
 
-        // Check max 10 pinned notices limit
         if (isPinned) {
           const otherPinnedCount = state.schedules.filter(s => s.isPinned && s.id !== editId).length;
           if (otherPinnedCount >= MAX_PINNED) {
@@ -2803,10 +3222,17 @@
           }
         }
 
+        const existing = editId ? state.schedules.find(s => s.id === editId) : null;
+        const createdAt = existing
+          ? (existing.createdAt || '')
+          : new Date().toISOString();
+
         const item = {
           id: editId || `ev-${Date.now()}`,
+          createdAt,
           title,
           host,
+          capacity,
           status,
           category,
           isTBD,
@@ -2820,7 +3246,7 @@
         };
 
         await saveScheduleToDB(item);
-        showToast(editId ? '일정이 수정되었습니다.' : '새 일정이 등록되었습니다.');
+        showToast(editId ? '일정이 수정되었습니다.' : '새 일정이 등록되었습니다. (3일간 NEW 표시)');
         resetScheduleForm();
       });
 
@@ -2843,7 +3269,6 @@
         const catObj = { id: editId || `cat-${Date.now()}`, name, color };
         await saveCategoryToDB(catObj);
 
-        // If renamed, update existing schedules referencing old category name
         if (oldCat && oldCat.name !== name) {
           const affected = state.schedules.filter(s => s.category === oldCat.name);
           for (const ev of affected) {
