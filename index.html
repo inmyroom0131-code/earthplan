@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지구별여행자 향후 일정</title>
+
+  <!-- Pretendard & Noto Sans KR Web Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              deep: '#1e293b',
+              teal: '#0d9488',
+              sky: '#0284c7',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Smooth Animations */
+    body {
+      font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Airport Sky & Runway Banner */
+    .airport-hero {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(13, 148, 136, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #0b132b 0%, #162642 48%, #0f3443 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle runway light grid */
+    .airport-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* Boarding Pass Perforation Effect */
+    .boarding-pass {
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+    .boarding-notch-top, .boarding-notch-bottom {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #13253e;
+      border-radius: 9999px;
+      z-index: 10;
+    }
+
+    /* Barcode visual */
+    .barcode-lines {
+      background: repeating-linear-gradient(
+        90deg,
+        #0f172a 0px, #0f172a 2px,
+        transparent 2px, transparent 4px,
+        #0f172a 4px, #0f172a 5px,
+        transparent 5px, transparent 8px,
+        #0f172a 8px, #0f172a 11px,
+        transparent 11px, transparent 13px
+      );
+    }
+
+    /* Hide scrollbar for horizontal chip strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modal fade */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: modalIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. HEADER (AIRPORT & BOARDING PASS THEME) ==================== -->
+  <header class="airport-hero text-white shadow-xl border-b border-white/10">
+    <!-- Decorative Airplane Flight Path SVG -->
+    <svg class="absolute right-0 top-0 w-full h-full opacity-15 pointer-events-none" viewBox="0 0 1200 320" fill="none" preserveAspectRatio="xMidYMid slice">
+      <path d="M-50 260 Q 320 40, 720 150 T 1250 40" stroke="url(#flightGrad)" stroke-width="2" stroke-dasharray="6 8" />
+      <circle cx="320" cy="128" r="4" fill="#38bdf8" />
+      <circle cx="720" cy="150" r="4" fill="#2dd4bf" />
+      <defs>
+        <linearGradient id="flightGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#38bdf8" />
+          <stop offset="0.5" stop-color="#2dd4bf" />
+          <stop offset="1" stop-color="#fbbf24" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+
+        <!-- Left: Club Globe Logo & Title (Mobile/Tablet shows TCAT on top-right) -->
+        <div class="flex items-center justify-between lg:justify-start gap-3 sm:gap-5 flex-1">
+          <div class="flex items-center gap-3.5 sm:gap-5">
+            <!-- Club Globe Logo (Top-Left) -->
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-0.5 shadow-lg ring-2 ring-teal-400/90 overflow-hidden shrink-0">
+              <img
+                src="logo.jpg"
+                alt="지구별여행자 로고"
+                class="w-full h-full object-cover rounded-full"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <!-- Fallback SVG Globe Emblem -->
+              <div style="display:none" class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center text-center p-1">
+                <svg class="w-9 h-9 text-teal-600" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="24" fill="#2dd4bf" stroke="#0f4c5c" stroke-width="3"/>
+                  <path d="M18 24c4-4 10-3 12 1s-2 9 3 11 10-1 13 4c2 4-1 11-7 13" stroke="#fffbeb" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="24" cy="40" r="4" fill="#fffbeb"/>
+                </svg>
+                <span class="text-[8px] font-extrabold text-sky-900 leading-none">지구별</span>
+              </div>
+            </div>
+
+            <!-- Site Title & Subtitle -->
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold tracking-wider text-teal-200 uppercase mb-1.5">
+                <span>✈ SINCE 2024</span>
+                <span class="opacity-50">•</span>
+                <span>TRAVEL & SOCIAL CLUB</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl lg:text-[2.5rem] font-extrabold tracking-tight text-white leading-tight">
+                지구별여행자 <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-sky-300">향후 일정</span>
+              </h1>
+              <p class="text-xs sm:text-base text-slate-300 mt-1.5 font-medium">
+                함께 떠나는 국내·해외 여행과 즐거운 모임 캘린더
+              </p>
+            </div>
+          </div>
+
+          <!-- Mascot TCAT Logo (Mobile/Tablet Top-Right) -->
+          <div class="lg:hidden w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-0.5 shadow-lg ring-2 ring-amber-400/90 overflow-hidden shrink-0">
+            <img
+              src="tcat.jpg"
+              alt="TCAT 로고"
+              class="w-full h-full object-cover rounded-full"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div style="display:none" class="w-full h-full rounded-full bg-amber-50 flex flex-col items-center justify-center">
+              <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="36" r="18" fill="#fb923c"/>
+                <path d="M18 24l4-10 8 8M46 24l-4-10-8 8" fill="#fb923c"/>
+                <rect x="22" y="12" width="20" height="8" rx="4" fill="#0284c7"/>
+                <circle cx="25" cy="34" r="5" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+                <circle cx="39" cy="34" r="5" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+                <circle cx="25" cy="34" r="2" fill="#0f172a"/>
+                <circle cx="39" cy="34" r="2" fill="#0f172a"/>
+                <path d="M29 42q3 3 6 0" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Boarding Pass Card + Desktop TCAT Logo (Far Top-Right) -->
+        <div class="flex items-center gap-4 shrink-0">
+          <!-- Stylized Airplane Boarding Pass Card -->
+          <div class="boarding-pass text-slate-900 rounded-2xl shadow-2xl border border-white/40 overflow-hidden w-full lg:w-[390px] xl:w-[420px] shrink-0">
+            <!-- Ticket Top Strip -->
+            <div class="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 px-4 py-2 flex items-center justify-between text-white">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <span class="text-xs font-bold tracking-widest uppercase">BOARDING PASS</span>
+              </div>
+              <span class="font-mono text-xs font-bold bg-white/20 px-2 py-0.5 rounded">FLIGHT ET-2024</span>
+            </div>
+
+            <!-- Ticket Body -->
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 sm:gap-3">
+                  <div>
+                    <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 leading-none">ICN</div>
+                    <div class="text-[10px] text-slate-500 font-medium mt-0.5">SEOUL</div>
+                  </div>
+                  <div class="flex-1 flex items-center gap-1 text-teal-600">
+                    <div class="h-[2px] flex-1 border-t-2 border-dashed border-slate-300"></div>
+                    <svg class="w-4 h-4 rotate-90 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                    <div class="h-[2px] flex-1 border-t-2 border-dashed border-slate-300"></div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-mono text-xl sm:text-2xl font-extrabold text-sky-700 leading-none">WORLD</div>
+                    <div class="text-[10px] text-slate-500 font-medium mt-0.5">EARTH TRAVELER</div>
+                  </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-dashed border-slate-200">
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-semibold uppercase">예정 일정</div>
+                    <div id="stat-upcoming" class="font-mono text-base font-extrabold text-slate-800">-</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-semibold uppercase">현재 모집중</div>
+                    <div id="stat-recruiting" class="font-mono text-base font-extrabold text-emerald-600">-</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-semibold uppercase">TODAY</div>
+                    <div id="stat-today" class="font-mono text-xs font-bold text-sky-700 mt-0.5">-</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vertical Barcode Stub -->
+              <div class="hidden sm:flex flex-col items-center justify-between pl-3 border-l-2 border-dashed border-slate-200 self-stretch">
+                <span class="font-mono text-[9px] text-slate-400 font-bold tracking-widest">GATE A1</span>
+                <div class="barcode-lines w-10 h-14 opacity-80 my-1"></div>
+                <span class="font-mono text-[9px] text-slate-500 font-bold">2026-28</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mascot TCAT Logo (Desktop Far Top-Right, contrasting with Globe Logo) -->
+          <div class="hidden lg:block w-20 h-20 rounded-full bg-white p-0.5 shadow-xl ring-2 ring-amber-400/90 overflow-hidden shrink-0">
+            <img
+              src="tcat.jpg"
+              alt="TCAT 로고"
+              class="w-full h-full object-cover rounded-full"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div style="display:none" class="w-full h-full rounded-full bg-amber-50 flex flex-col items-center justify-center">
+              <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="36" r="18" fill="#fb923c"/>
+                <path d="M18 24l4-10 8 8M46 24l-4-10-8 8" fill="#fb923c"/>
+                <rect x="22" y="12" width="20" height="8" rx="4" fill="#0284c7"/>
+                <circle cx="25" cy="34" r="5" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+                <circle cx="39" cy="34" r="5" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+                <circle cx="25" cy="34" r="2" fill="#0f172a"/>
+                <circle cx="39" cy="34" r="2" fill="#0f172a"/>
+                <path d="M29 42q3 3 6 0" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+
+    <!-- ==================== 2. TOP SEARCH & CONTROLS BAR ==================== -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="일정 제목, 주최자, 종류(해외여행/모임 등), 상태(모집중 등) 검색..."
+            class="w-full pl-10 pr-24 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition"
+          />
+          <button
+            id="search-clear-btn"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-lg transition"
+          >
+            검색 초기화
+          </button>
+        </div>
+
+        <!-- View Switcher (Month / Week / Day) -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl shrink-0 self-start md:self-auto">
+          <button data-view="month" class="view-btn px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition">월간</button>
+          <button data-view="week" class="view-btn px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition">주간</button>
+          <button data-view="day" class="view-btn px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition">일간</button>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div id="category-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- ==================== SEARCH RESULTS PANEL (Visible when searching) ==================== -->
+    <section id="search-results-section" class="hidden bg-white rounded-2xl shadow-sm border border-sky-200 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <span>🔍 검색 결과</span>
+          <span id="search-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">0건</span>
+        </h2>
+        <button id="search-reset-btn-2" class="text-xs font-semibold text-sky-600 hover:underline">캘린더로 돌아가기</button>
+      </div>
+      <div id="search-results-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== 3. PINNED TOP NOTICES BOX (상단 공지 일정 - Max 10) ==================== -->
+    <section id="pinned-section" class="bg-gradient-to-br from-white via-sky-50/40 to-teal-50/40 rounded-2xl shadow-sm border border-teal-200/80 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-600 text-white text-base shadow-sm">📌</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">주요 추천 · 상단 공지 일정</h2>
+        </div>
+        <span id="pinned-count" class="text-xs sm:text-sm font-mono font-bold text-teal-700 bg-teal-100 px-3 py-1 rounded-full">0 / 10</span>
+      </div>
+
+      <div id="pinned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. CALENDAR CONTAINER ==================== -->
+    <section id="calendar-wrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <!-- Calendar Navigation Toolbar -->
+      <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+        <div class="flex items-center gap-2">
+          <button id="nav-prev" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 shadow-xs transition" title="이전">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button id="nav-today" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-xs transition">
+            오늘
+          </button>
+          <button id="nav-next" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 shadow-xs transition" title="다음">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <h2 id="calendar-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 ml-1 sm:ml-2 tracking-tight">
+            2026년 12월
+          </h2>
+        </div>
+
+        <!-- Direct Year / Month Jump -->
+        <div class="flex items-center gap-2">
+          <select id="jump-year" class="text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <!-- Populated dynamically -->
+          </select>
+          <select id="jump-month" class="text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="0">1월</option><option value="1">2월</option><option value="2">3월</option>
+            <option value="3">4월</option><option value="4">5월</option><option value="5">6월</option>
+            <option value="6">7월</option><option value="7">8월</option><option value="8">9월</option>
+            <option value="9">10월</option><option value="10">11월</option><option value="11">12월</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TBD Strip for Month View (날짜 미정 일정) -->
+      <div id="month-tbd-strip" class="hidden px-4 py-3.5 bg-amber-50/70 border-b border-amber-200/70">
+        <div class="flex items-center gap-2 text-sm font-extrabold text-amber-900 mb-2.5">
+          <span>🗓️ 이달의 일정 미정 (월만 확정된 일정)</span>
+        </div>
+        <div id="month-tbd-list" class="flex flex-wrap gap-2.5"></div>
+      </div>
+
+      <!-- Calendar Main Render Area -->
+      <div id="calendar-body" class="p-2 sm:p-4">
+        <!-- Rendered by JS (Month / Week / Day) -->
+      </div>
+    </section>
+
+    <!-- Status & Legend Bar -->
+    <section class="flex flex-wrap items-center justify-between gap-3 px-2 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-bold text-slate-600">상태 안내:</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">모집중</span>
+        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">남자 모집중</span>
+        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">여자 모집중</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">준비중</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">마감</span>
+      </div>
+      <div id="db-status-indicator" class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+        <span>실시간 동기화 연결 중...</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER & ADMIN MODE ENTRY ==================== -->
+  <footer class="mt-10 bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="text-sm font-bold text-white">지구별여행자 향후 일정</p>
+        <p class="text-xs text-slate-400 mt-0.5">SINCE 2024 • 모든 일정은 누적 보관되며 연간 백업을 지원합니다.</p>
+      </div>
+      <button
+        id="open-admin-btn"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition cursor-pointer"
+      >
+        <span>🔒 운영자 모드</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: EVENT DETAIL (BOARDING PASS STYLE) ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden animate-modal max-h-[90vh] flex flex-col">
+      <!-- Top Image or Color Banner -->
+      <div id="detail-banner" class="relative h-44 sm:h-52 bg-slate-800 flex items-end p-5 overflow-hidden shrink-0">
+        <img id="detail-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
+        <button id="detail-close-btn" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition">✕</button>
+        <div class="relative z-10 w-full">
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <span id="detail-cat-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white"></span>
+            <span id="detail-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+            <span id="detail-dday-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-white/20 text-white backdrop-blur-xs"></span>
+          </div>
+          <h3 id="detail-title" class="text-xl sm:text-2xl font-extrabold text-white leading-snug"></h3>
+        </div>
+      </div>
+
+      <!-- Ticket Body -->
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400">시작 일시</div>
+            <div id="detail-start" class="text-sm font-bold text-slate-800 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400">종료 일시</div>
+            <div id="detail-end" class="text-sm font-bold text-slate-800 mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-sky-50/70 p-3.5 rounded-2xl border border-sky-100">
+          <div>
+            <div class="text-[11px] font-semibold text-sky-600">주최자 (클릭하여 일정 모아보기)</div>
+            <button id="detail-host-btn" class="text-base font-extrabold text-sky-900 hover:text-sky-600 underline decoration-sky-300 underline-offset-4 mt-0.5 flex items-center gap-1">
+              <span id="detail-host-name"></span>
+              <span class="text-xs">→</span>
+            </button>
+          </div>
+          <div id="detail-pinned-tag" class="hidden px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800 text-xs font-bold">📌 상단 공지</div>
+        </div>
+
+        <div id="detail-notes-wrap" class="hidden">
+          <div class="text-xs font-bold text-slate-500 mb-1">메모 / 안내사항</div>
+          <p id="detail-notes" class="text-sm text-slate-700 whitespace-pre-line bg-slate-50 p-3.5 rounded-xl border border-slate-100"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: HOST HISTORY MODAL (주최자별 일정 모아보기) ==================== -->
+  <div id="host-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden animate-modal max-h-[88vh] flex flex-col">
+      <div class="bg-gradient-to-r from-slate-900 to-sky-900 text-white p-5 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-xs font-semibold text-sky-300 uppercase tracking-wider">HOST SCHEDULE ARCHIVE</div>
+          <h3 id="host-modal-title" class="text-xl font-extrabold mt-0.5">OO님의 주최 일정 모아보기</h3>
+          <div id="host-modal-stats" class="flex items-center gap-3 mt-2 text-xs text-slate-300"></div>
+        </div>
+        <button id="host-close-btn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="host-modal-list" class="p-4 sm:p-5 space-y-2.5 overflow-y-auto flex-1 bg-slate-50">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2-B: DAY OVERFLOW MODAL (날짜별 전체 일정 모아보기) ==================== -->
+  <div id="day-list-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden animate-modal max-h-[85vh] flex flex-col">
+      <div class="bg-gradient-to-r from-sky-700 to-teal-700 text-white p-5 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-xs font-semibold text-sky-100 uppercase tracking-wider">DAILY SCHEDULES</div>
+          <h3 id="day-list-modal-title" class="text-xl font-extrabold mt-0.5">날짜별 전체 일정</h3>
+        </div>
+        <button id="day-list-close-btn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="day-list-modal-body" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 bg-slate-50">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ADMIN PIN LOGIN ==================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-modal">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">🔒 운영자 모드 로그인</h3>
+        <button id="pin-close-btn" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">일정 추가/수정/삭제 및 카테고리 관리를 위해 운영자 PIN 번호를 입력하세요.</p>
+      <form id="pin-form" class="space-y-3">
+        <input
+          id="pin-input"
+          type="password"
+          inputmode="numeric"
+          maxlength="10"
+          placeholder="PIN 번호 입력"
+          class="w-full px-4 py-2.5 text-center font-mono text-lg tracking-widest border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500"
+          required
+        />
+        <p id="pin-error" class="hidden text-xs text-rose-600 font-semibold text-center">PIN 번호가 일치하지 않습니다.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+          확인
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ADMIN PANEL (3 TABS) ==================== -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-modal">
+      <!-- Admin Header -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-teal-500 text-[11px] font-extrabold">ADMIN</span>
+          <h3 class="text-base sm:text-lg font-extrabold">지구별여행자 운영자 모드</h3>
+        </div>
+        <button id="admin-close-btn" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">닫기 ✕</button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 shrink-0 overflow-x-auto">
+        <button data-admin-tab="schedules" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-sky-600 text-sky-700 whitespace-nowrap">📅 일정 관리</button>
+        <button data-admin-tab="categories" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">🏷️ 종류(카테고리) 관리</button>
+        <button data-admin-tab="backup" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">💾 연간 백업 / 복원</button>
+      </div>
+
+      <!-- Admin Body -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+
+        <!-- TAB 1: SCHEDULES -->
+        <div id="admin-tab-schedules" class="space-y-6">
+          <form id="schedule-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 id="schedule-form-heading" class="text-sm sm:text-base font-extrabold text-slate-900">✨ 신규 일정 등록</h4>
+              <button type="button" id="schedule-form-reset" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800 underline">신규 등록 모드로 전환</button>
+            </div>
+            <input type="hidden" id="edit-schedule-id" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Title -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">일정 제목 *</label>
+                <input id="f-title" type="text" required placeholder="예: 11박 12일 중국 운남성 자유여행" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Host -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">주최자 *</label>
+                <input id="f-host" type="text" required placeholder="예: 최경주, 봄빛, 운영진" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Status -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">현재 상태 *</label>
+                <select id="f-status" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                  <option value="모집중">모집중</option>
+                  <option value="남자 모집중">남자 모집중</option>
+                  <option value="여자 모집중">여자 모집중</option>
+                  <option value="준비중">준비중</option>
+                  <option value="마감">마감</option>
+                </select>
+              </div>
+
+              <!-- Category -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">종류 (카테고리) *</label>
+                <select id="f-category" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <!-- TBD & Pinned Toggles -->
+              <div class="flex flex-wrap items-center gap-4 pt-4">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="f-tbd" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                  <span class="text-xs font-bold text-slate-700">날짜 미정 (월만 확정)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="f-pinned" type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+                  <span class="text-xs font-bold text-teal-700">📌 상단 공지 등록 (최대 10개)</span>
+                </label>
+              </div>
+
+              <!-- Start Date & Time -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">시작일 *</label>
+                <div class="flex gap-2">
+                  <input id="f-start-date" type="date" required class="flex-1 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <input id="f-start-time" type="time" value="09:00" class="w-28 px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- End Date & Time -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">종료일 *</label>
+                <div class="flex gap-2">
+                  <input id="f-end-date" type="date" required class="flex-1 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <input id="f-end-time" type="time" value="18:00" class="w-28 px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Representative Image (1 file upload OR URL) -->
+              <div class="sm:col-span-2 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                <label class="block text-xs font-bold text-slate-700">대표 이미지 등록 (1개 — 월/주/일 캘린더에 표시)</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="f-image-file" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
+                  <input id="f-image-url" type="url" placeholder="또는 이미지 URL 직접 입력 (https://...)" class="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div id="f-image-preview-wrap" class="hidden flex items-center gap-3 pt-1">
+                  <img id="f-image-preview" src="" alt="미리보기" class="w-16 h-16 object-cover rounded-xl border border-slate-200" />
+                  <button type="button" id="f-image-remove" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100">이미지 삭제</button>
+                </div>
+              </div>
+
+              <!-- Notes -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">메모 / 상세 안내 (선택)</label>
+                <textarea id="f-notes" rows="2" placeholder="모임 장소, 준비물 등 추가 설명" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">
+                저장하기
+              </button>
+            </div>
+          </form>
+
+          <!-- Registered Schedules List -->
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2.5">📋 등록된 전체 일정 목록 (<span id="admin-schedule-count">0</span>건)</h4>
+            <div id="admin-schedule-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CATEGORIES -->
+        <div id="admin-tab-categories" class="hidden space-y-5">
+          <form id="category-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-end gap-3">
+            <input type="hidden" id="edit-cat-id" />
+            <div class="flex-1 min-w-[160px]">
+              <label class="block text-xs font-bold text-slate-700 mb-1">종류(카테고리) 이름</label>
+              <input id="cat-name-input" type="text" required placeholder="예: 캠핑, 골프, 번개" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">표시 색상</label>
+              <input id="cat-color-input" type="color" value="#0284c7" class="w-12 h-9 p-0.5 bg-white border border-slate-300 rounded-xl cursor-pointer" />
+            </div>
+            <button type="submit" id="cat-submit-btn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">추가</button>
+            <button type="button" id="cat-cancel-btn" class="hidden px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+          </form>
+
+          <div id="admin-category-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- TAB 3: BACKUP & RESTORE -->
+        <div id="admin-tab-backup" class="hidden space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">📤 일정 데이터 백업 (JSON 다운로드)</h4>
+            <p class="text-xs text-slate-500">전체 일정 또는 특정 연도(1년 단위)의 일정을 JSON 파일로 안전하게 백업할 수 있습니다.</p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <select id="backup-year-select" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl font-semibold">
+                <option value="ALL">전체 연도 백업</option>
+                <option value="2026">2026년만 백업</option>
+                <option value="2027">2027년만 백업</option>
+                <option value="2028">2028년만 백업</option>
+              </select>
+              <button id="export-json-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">
+                JSON 파일 다운로드
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">📥 백업 파일 복원 / 병합 (JSON 업로드)</h4>
+            <p class="text-xs text-slate-500">백업해 둔 JSON 파일을 선택하면 기존 데이터를 유지하면서 누락된 일정을 복원·병합합니다.</p>
+            <input id="import-json-input" type="file" accept=".json" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 animate-modal">
+      <h4 id="confirm-title" class="text-base font-extrabold text-slate-900 mb-2">확인</h4>
+      <p id="confirm-msg" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-[70] space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT (FIREBASE + CALENDAR ENGINE) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const ADMIN_PIN = '6730';
+    const MAX_PINNED = 10;
+    const MAX_VISIBLE_LANES = 4; // 월간 캘린더 주당 최대 표시 줄 수 (초과 시 +N건 더보기)
+
+    // Firebase 프로젝트 설정 (earth-traveler-schedule)
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyClR9C33yU9uGglzr9DrFeES5cljMbY3SE",
+      authDomain: "earth-traveler-schedule.firebaseapp.com",
+      projectId: "earth-traveler-schedule",
+      storageBucket: "earth-traveler-schedule.firebasestorage.app",
+      messagingSenderId: "435212993473",
+      appId: "1:435212993473:web:2287711412f5e5a7066540"
+    };
+
+    const appId = MANUAL_FIREBASE_CONFIG
+      ? 'earth-traveler-schedule'
+      : (typeof __app_id !== 'undefined' ? __app_id : 'earth-traveler-schedule');
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useFirestore = false;
+
+    // =========================================================================
+    // 2. DEFAULT CATEGORIES & INITIAL SEED DATA (22 SCHEDULES)
+    // =========================================================================
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-domestic', name: '국내여행', color: '#0284c7' },
+      { id: 'cat-overseas', name: '해외여행', color: '#0d9488' },
+      { id: 'cat-daytrip',  name: '당일여행', color: '#0891b2' },
+      { id: 'cat-meeting',  name: '모임',     color: '#ea580c' },
+      { id: 'cat-exhibit',  name: '전시/공연', color: '#7c3aed' },
+      { id: 'cat-sports',   name: '스포츠',   color: '#16a34a' },
+      { id: 'cat-hiking',   name: '등산',     color: '#059669' },
+      { id: 'cat-etc',      name: '기타',     color: '#475569' }
+    ];
+
+    const INITIAL_SCHEDULES = [
+      // 2026년 12월
+      {
+        id: 'ev-2026-12-19',
+        title: '신논현역 지구별여행자 송년회',
+        startDate: '2026-12-19', startTime: '18:00',
+        endDate: '2026-12-19', endTime: '22:00',
+        host: '운영진', status: '모집중', category: '모임',
+        isPinned: true, isTBD: false, imageUrl: '',
+        notes: '신논현역 지구별여행자 2026 송년회 (신청중)'
+      },
+      {
+        id: 'ev-2026-12-23',
+        title: '중국 항저우 크리스마스 자유 여행',
+        startDate: '2026-12-23', startTime: '09:00',
+        endDate: '2026-12-27', endTime: '20:00',
+        host: '운영진', status: '마감', category: '해외여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2026-12-24',
+        title: '11박 12일 중국 운남성 자유여행',
+        startDate: '2026-12-24', startTime: '09:00',
+        endDate: '2027-01-04', endTime: '20:00',
+        host: '봄빛', status: '남자 모집중', category: '해외여행',
+        isPinned: true, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 1월
+      {
+        id: 'ev-2027-01-01',
+        title: '도선사 해돋이 모임',
+        startDate: '2027-01-01', startTime: '06:00',
+        endDate: '2027-01-01', endTime: '11:00',
+        host: '최경주', status: '모집중', category: '등산',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-01-02',
+        title: '합정역 조개구이 무한리필 모임',
+        startDate: '2027-01-02', startTime: '18:00',
+        endDate: '2027-01-02', endTime: '21:30',
+        host: '운영진', status: '마감', category: '모임',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-01-09',
+        title: '종로 나트랑여행 뒷풀이 모임',
+        startDate: '2027-01-09', startTime: '18:00',
+        endDate: '2027-01-09', endTime: '22:00',
+        host: '최경주', status: '모집중', category: '모임',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-01-15',
+        title: '제주도 여행',
+        startDate: '2027-01-15', startTime: '09:00',
+        endDate: '2027-01-17', endTime: '20:00',
+        host: '유호덕', status: '모집중', category: '국내여행',
+        isPinned: true, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-01-17-ex',
+        title: '예술의 전당 미라 봉인된 신비 전시회 모임',
+        startDate: '2027-01-17', startTime: '14:00',
+        endDate: '2027-01-17', endTime: '18:00',
+        host: '운영진', status: '모집중', category: '전시/공연',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-01-17-gs',
+        title: '군산 2박 3일 여행',
+        startDate: '2027-01-17', startTime: '09:00',
+        endDate: '2027-01-19', endTime: '19:00',
+        host: '최경주', status: '모집중', category: '국내여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-01-23',
+        title: '겨울 미식여행(대부도)',
+        startDate: '2027-01-23', startTime: '10:00',
+        endDate: '2027-01-24', endTime: '17:00',
+        host: '운영진', status: '준비중', category: '국내여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 2월
+      {
+        id: 'ev-2027-02-04',
+        title: '호주 시드니 멜버른 퍼스& 태즈메니아 13박 14일 자유여행',
+        startDate: '2027-02-04', startTime: '09:00',
+        endDate: '2027-02-17', endTime: '20:00',
+        host: '운영진', status: '마감', category: '해외여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-02-21',
+        title: '신입환영 티타임(장소 미정)',
+        startDate: '2027-02-21', startTime: '14:00',
+        endDate: '2027-02-21', endTime: '17:00',
+        host: '운영진', status: '준비중', category: '모임',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 3월
+      {
+        id: 'ev-2027-03-07',
+        title: '예술의 전당 우피치미술관 특별전 모임',
+        startDate: '2027-03-07', startTime: '14:00',
+        endDate: '2027-03-07', endTime: '18:00',
+        host: '운영진', status: '모집중', category: '전시/공연',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-03-18',
+        title: '2027 지구별여행자 정기해외여행(3박 5일) 베트남 빈히만&판랑',
+        startDate: '2027-03-18', startTime: '09:00',
+        endDate: '2027-03-22', endTime: '20:00',
+        host: '운영진', status: '마감', category: '해외여행',
+        isPinned: true, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 4월
+      {
+        id: 'ev-2027-04-tbd',
+        title: '고군산섬잇길 여행(1박 2일)',
+        startDate: '2027-04-01', startTime: '09:00',
+        endDate: '2027-04-02', endTime: '18:00',
+        host: '운영진', status: '준비중', category: '국내여행',
+        isPinned: false, isTBD: true, imageUrl: '',
+        notes: '일정 미정'
+      },
+
+      // 2027년 5월
+      {
+        id: 'ev-2027-05-06',
+        title: '일본 야마나시&시즈오카 렌트카 여행(3박 4일)',
+        startDate: '2027-05-06', startTime: '09:00',
+        endDate: '2027-05-09', endTime: '20:00',
+        host: '운영진', status: '준비중', category: '해외여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+      {
+        id: 'ev-2027-05-23',
+        title: '우즈베키스탄 자유여행',
+        startDate: '2027-05-23', startTime: '09:00',
+        endDate: '2027-05-29', endTime: '20:00',
+        host: '최경주', status: '모집중', category: '해외여행',
+        isPinned: true, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 10월
+      {
+        id: 'ev-2027-09-30',
+        title: '11박 12일 코카서스3국(조지아 아제르바이잔 아르메니아) 자유여행',
+        startDate: '2027-09-30', startTime: '09:00',
+        endDate: '2027-10-12', endTime: '20:00',
+        host: '운영진', status: '준비중', category: '해외여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 11월
+      {
+        id: 'ev-2027-11-tbd',
+        title: '중국 충쭤 계림 자유여행(5박 6일)',
+        startDate: '2027-11-01', startTime: '09:00',
+        endDate: '2027-11-06', endTime: '20:00',
+        host: '운영진', status: '준비중', category: '해외여행',
+        isPinned: false, isTBD: true, imageUrl: '',
+        notes: ''
+      },
+
+      // 2027년 12월
+      {
+        id: 'ev-2027-12-18',
+        title: '2027 지구별여행자 송년회 예정',
+        startDate: '2027-12-18', startTime: '18:00',
+        endDate: '2027-12-18', endTime: '22:00',
+        host: '운영진', status: '준비중', category: '모임',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2028년 1월
+      {
+        id: 'ev-2028-01-22',
+        title: '9박 10일 설연휴 여행(미정)',
+        startDate: '2028-01-22', startTime: '09:00',
+        endDate: '2028-01-31', endTime: '20:00',
+        host: '운영진', status: '준비중', category: '해외여행',
+        isPinned: false, isTBD: false, imageUrl: '',
+        notes: ''
+      },
+
+      // 2028년 9월
+      {
+        id: 'ev-2028-09-tbd',
+        title: '산티아고 순례길 종주(예정)',
+        startDate: '2028-09-01', startTime: '09:00',
+        endDate: '2028-09-30', endTime: '20:00',
+        host: '운영진', status: '준비중', category: '해외여행',
+        isPinned: false, isTBD: true, imageUrl: '',
+        notes: ''
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & UTILITY FUNCTIONS
+    // =========================================================================
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseYMD(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    const now = new Date();
+    const todayStr = formatDateYMD(now);
+
+    const state = {
+      schedules: [],
+      categories: [...DEFAULT_CATEGORIES],
+      view: 'month',
+      cursorDate: new Date(now.getFullYear(), now.getMonth(), 1),
+      selectedCategory: 'ALL',
+      searchQuery: '',
+      uploadedImageBase64: '',
+      confirmCallback: null
+    };
+
+    function getDDayInfo(startDate, endDate, isTBD) {
+      if (isTBD) {
+        return { label: '일정미정', cls: 'bg-amber-100 text-amber-800' };
+      }
+      const todayMid = parseYMD(todayStr);
+      const startMid = parseYMD(startDate);
+      const endMid = parseYMD(endDate || startDate);
+      const diffStart = Math.round((startMid - todayMid) / 86400000);
+      const diffEnd = Math.round((endMid - todayMid) / 86400000);
+
+      if (diffStart > 0) {
+        return {
+          label: `D-${diffStart}`,
+          cls: diffStart <= 7 ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'
+        };
+      }
+      if (diffEnd >= 0) {
+        return { label: diffStart === 0 ? 'D-Day' : '진행중', cls: 'bg-emerald-100 text-emerald-700' };
+      }
+      return { label: `D+${Math.abs(diffStart)}`, cls: 'bg-slate-200 text-slate-500' };
+    }
+
+    function getCategoryColor(categoryName) {
+      const found = state.categories.find(c => c.name === categoryName);
+      return found ? found.color : '#475569';
+    }
+
+    function getStatusStyle(status) {
+      switch (status) {
+        case '모집중': return 'bg-emerald-100 text-emerald-700';
+        case '남자 모집중': return 'bg-sky-100 text-sky-700';
+        case '여자 모집중': return 'bg-rose-100 text-rose-700';
+        case '준비중': return 'bg-amber-100 text-amber-800';
+        case '마감': return 'bg-slate-200 text-slate-600';
+        default: return 'bg-slate-100 text-slate-600';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const colors = {
+        success: 'bg-slate-900 text-white border-teal-500',
+        warn: 'bg-amber-600 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-400'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-bold transition ${colors[type] || colors.success}`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function openConfirm(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      state.confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function compressImageToBase64(file, maxWidth = 800, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 4. FIREBASE FIRESTORE INITIALIZATION & REAL-TIME SYNC (WITH LOCALSTORAGE FALLBACK)
+    // =========================================================================
+    const LOCAL_SCHEDULES_KEY = 'earth_traveler_schedules_v1';
+    const LOCAL_CATEGORIES_KEY = 'earth_traveler_categories_v1';
+
+    function loadLocalState() {
+      try {
+        const savedSched = localStorage.getItem(LOCAL_SCHEDULES_KEY);
+        const savedCat = localStorage.getItem(LOCAL_CATEGORIES_KEY);
+        state.schedules = savedSched ? JSON.parse(savedSched) : [...INITIAL_SCHEDULES];
+        state.categories = savedCat ? JSON.parse(savedCat) : [...DEFAULT_CATEGORIES];
+      } catch {
+        state.schedules = [...INITIAL_SCHEDULES];
+        state.categories = [...DEFAULT_CATEGORIES];
+      }
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem(LOCAL_SCHEDULES_KEY, JSON.stringify(state.schedules));
+        localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(state.categories));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function switchToLocalMode(reasonText = '로컬 저장 모드 (브라우저 자동 저장)') {
+      useFirestore = false;
+      const indicator = document.getElementById('db-status-indicator');
+      if (indicator) {
+        indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>${reasonText}</span>`;
+      }
+      if (state.schedules.length === 0) {
+        loadLocalState();
+      }
+      renderAll();
+    }
+
+    async function initDatabase() {
+      const indicator = document.getElementById('db-status-indicator');
+
+      // Load local/seed data immediately for instant rendering
+      loadLocalState();
+      renderAll();
+
+      try {
+        let fbConfig = MANUAL_FIREBASE_CONFIG;
+        if (!fbConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+          fbConfig = JSON.parse(__firebase_config);
+        }
+
+        if (!fbConfig) {
+          switchToLocalMode('로컬 저장 모드 (Firebase 설정 시 실시간 공유)');
+          return;
+        }
+
+        const app = initializeApp(fbConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Authenticate BEFORE any Firestore queries
+        try {
+          if (!MANUAL_FIREBASE_CONFIG && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch {
+          // Fallback to anonymous sign-in if custom token fails
+          await signInAnonymously(auth);
+        }
+
+        if (typeof auth.authStateReady === 'function') {
+          await auth.authStateReady();
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          switchToLocalMode('로컬 저장 모드 (인증 대기)');
+          return;
+        }
+
+        // Strict public data paths
+        const schedulesCol = collection(db, 'artifacts', appId, 'public', 'data', 'schedules');
+        const categoriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+
+        // Verify Firestore read/write access before enabling cloud sync
+        const [schedSnap, catSnap] = await Promise.all([getDocs(schedulesCol), getDocs(categoriesCol)]);
+        useFirestore = true;
+
+        if (catSnap.empty) {
+          for (const cat of DEFAULT_CATEGORIES) {
+            await setDoc(doc(categoriesCol, cat.id), cat);
+          }
+        }
+        if (schedSnap.empty) {
+          for (const item of INITIAL_SCHEDULES) {
+            await setDoc(doc(schedulesCol, item.id), item);
+          }
+        }
+
+        // Real-time listeners
+        onSnapshot(
+          categoriesCol,
+          (snap) => {
+            const list = [];
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            state.categories = list.length ? list : [...DEFAULT_CATEGORIES];
+            persistLocalState();
+            renderAll();
+          },
+          () => switchToLocalMode('로컬 저장 모드 (DB 권한 제한)')
+        );
+
+        onSnapshot(
+          schedulesCol,
+          (snap) => {
+            const list = [];
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            state.schedules = list;
+            persistLocalState();
+            indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>실시간 클라우드 DB 동기화 완료</span>`;
+            renderAll();
+          },
+          () => switchToLocalMode('로컬 저장 모드 (DB 권한 제한)')
+        );
+      } catch (err) {
+        // Gracefully handle permission-denied or network errors without console error spam
+        const isPermErr = err?.code === 'permission-denied' || String(err?.message || '').includes('permissions');
+        switchToLocalMode(isPermErr ? '로컬 저장 모드 (Firestore 권한 미설정)' : '로컬 저장 모드 (오프라인)');
+      }
+    }
+
+    async function saveScheduleToDB(item) {
+      const idx = state.schedules.findIndex(s => s.id === item.id);
+      if (idx >= 0) state.schedules[idx] = item;
+      else state.schedules.push(item);
+      persistLocalState();
+
+      if (useFirestore && currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', item.id);
+          await setDoc(ref, item);
+          return;
+        } catch {
+          switchToLocalMode('로컬 저장 모드 (Firestore 쓰기 권한 제한)');
+        }
+      }
+      renderAll();
+    }
+
+    async function deleteScheduleFromDB(id) {
+      state.schedules = state.schedules.filter(s => s.id !== id);
+      persistLocalState();
+
+      if (useFirestore && currentUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'schedules', id));
+          return;
+        } catch {
+          switchToLocalMode('로컬 저장 모드 (Firestore 쓰기 권한 제한)');
+        }
+      }
+      renderAll();
+    }
+
+    async function saveCategoryToDB(cat) {
+      const idx = state.categories.findIndex(c => c.id === cat.id);
+      if (idx >= 0) state.categories[idx] = cat;
+      else state.categories.push(cat);
+      persistLocalState();
+
+      if (useFirestore && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
+          return;
+        } catch {
+          switchToLocalMode('로컬 저장 모드 (Firestore 쓰기 권한 제한)');
+        }
+      }
+      renderAll();
+    }
+
+    async function deleteCategoryFromDB(id) {
+      state.categories = state.categories.filter(c => c.id !== id);
+      persistLocalState();
+
+      if (useFirestore && currentUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', id));
+          return;
+        } catch {
+          switchToLocalMode('로컬 저장 모드 (Firestore 쓰기 권한 제한)');
+        }
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    function getFilteredSchedules() {
+      return state.schedules.filter(ev => {
+        if (state.selectedCategory !== 'ALL' && ev.category !== state.selectedCategory) return false;
+        return true;
+      }).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderCategoryFilters();
+      renderPinnedSection();
+      renderSearchResults();
+      renderCalendar();
+      renderAdminLists();
+    }
+
+    function renderHeaderStats() {
+      const upcoming = state.schedules.filter(s => {
+        const end = s.endDate || s.startDate;
+        return s.isTBD || end >= todayStr;
+      }).length;
+      const recruiting = state.schedules.filter(s =>
+        ['모집중', '남자 모집중', '여자 모집중'].includes(s.status)
+      ).length;
+
+      document.getElementById('stat-upcoming').textContent = `${upcoming}건`;
+      document.getElementById('stat-recruiting').textContent = `${recruiting}건`;
+      document.getElementById('stat-today').textContent = todayStr.replace(/-/g, '.');
+    }
+
+    function renderCategoryFilters() {
+      const bar = document.getElementById('category-filter-bar');
+      const allActive = state.selectedCategory === 'ALL';
+      let html = `
+        <button data-cat="ALL" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+          allActive ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">전체 (${state.schedules.length})</button>
+      `;
+
+      state.categories.forEach(cat => {
+        const count = state.schedules.filter(s => s.category === cat.name).length;
+        const active = state.selectedCategory === cat.name;
+        html += `
+          <button data-cat="${escapeHtml(cat.name)}" class="cat-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+            active ? 'text-white shadow-xs border-transparent' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          }" style="${active ? `background-color:${cat.color}` : ''}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${active ? '#ffffff' : cat.color}"></span>
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="opacity-70 text-[10px]">${count}</span>
+          </button>
+        `;
+      });
+
+      bar.innerHTML = html;
+      bar.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderAll();
+        });
+      });
+
+      // Also sync Admin form category select
+      const fCat = document.getElementById('f-category');
+      if (fCat) {
+        const prev = fCat.value;
+        fCat.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        if (prev && state.categories.some(c => c.name === prev)) fCat.value = prev;
+      }
+    }
+
+    function renderPinnedSection() {
+      const pinned = state.schedules
+        .filter(s => s.isPinned)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .slice(0, MAX_PINNED);
+
+      document.getElementById('pinned-count').textContent = `${pinned.length} / ${MAX_PINNED}`;
+      const grid = document.getElementById('pinned-grid');
+
+      if (pinned.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">상단 공지로 등록된 일정이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = pinned.map(ev => {
+        const color = getCategoryColor(ev.category);
+        const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+        const dateLabel = ev.isTBD
+          ? `${ev.startDate.slice(0, 7).replace('-', '.')} (일정미정)`
+          : (ev.startDate === ev.endDate ? ev.startDate.slice(5).replace('-', '.') : `${ev.startDate.slice(5).replace('-', '.')}~${ev.endDate.slice(5).replace('-', '.')}`);
+
+        return `
+          <div data-event-id="${ev.id}" class="event-clickable group bg-white rounded-2xl border border-slate-200/90 hover:border-teal-400 hover:shadow-md transition p-3.5 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-start gap-3">
+                ${ev.imageUrl
+                  ? `<img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100" />`
+                  : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white font-extrabold text-sm shadow-xs" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+                }
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                  </div>
+                  <h3 class="text-sm sm:text-[15px] font-extrabold text-slate-900 group-hover:text-teal-700 line-clamp-2 leading-snug">${escapeHtml(ev.title)}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-mono font-bold text-slate-700">${dateLabel}</span>
+              <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline truncate max-w-[110px]">👤 ${escapeHtml(ev.host)}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachCardListeners(grid);
+    }
+
+    function renderSearchResults() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const sec = document.getElementById('search-results-section');
+      const clearBtn = document.getElementById('search-clear-btn');
+
+      if (!q) {
+        sec.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+
+      const matches = state.schedules.filter(ev =>
+        ev.title.toLowerCase().includes(q) ||
+        ev.host.toLowerCase().includes(q) ||
+        ev.category.toLowerCase().includes(q) ||
+        ev.status.toLowerCase().includes(q) ||
+        ev.startDate.includes(q)
+      ).sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      document.getElementById('search-count-badge').textContent = `${matches.length}건`;
+      const list = document.getElementById('search-results-list');
+
+      if (matches.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">검색 조건에 일치하는 일정이 없습니다.</div>`;
+        return;
+      }
+
+      list.innerHTML = matches.map(ev => {
+        const color = getCategoryColor(ev.category);
+        const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+        return `
+          <div data-event-id="${ev.id}" class="event-clickable bg-slate-50 hover:bg-sky-50/50 border border-slate-200 rounded-2xl p-4 flex gap-3.5 cursor-pointer transition">
+            ${ev.imageUrl
+              ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />`
+              : `<div class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+            }
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
+              </div>
+              <div class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(ev.title)}</div>
+              <div class="flex items-center justify-between mt-1.5 text-xs text-slate-600">
+                <span class="font-mono font-semibold">${ev.isTBD ? ev.startDate.slice(0, 7) + ' (미정)' : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`)}</span>
+                <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachCardListeners(list);
+    }
+
+    // =========================================================================
+    // 6. CALENDAR VIEWS (MONTH / WEEK / DAY) WITH MULTI-DAY CONNECTED BARS
+    // =========================================================================
+    function renderCalendar() {
+      // Update View Switcher active style
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        btn.className = `view-btn px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition ${
+          active ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+        }`;
+      });
+
+      // Populate Year Jump Dropdown
+      const yearSelect = document.getElementById('jump-year');
+      const curY = state.cursorDate.getFullYear();
+      const years = [2025, 2026, 2027, 2028, 2029, 2030];
+      if (!years.includes(curY)) years.push(curY);
+      years.sort();
+      yearSelect.innerHTML = years.map(y => `<option value="${y}" ${y === curY ? 'selected' : ''}>${y}년</option>`).join('');
+      document.getElementById('jump-month').value = state.cursorDate.getMonth();
+
+      if (state.view === 'month') renderMonthView();
+      else if (state.view === 'week') renderWeekView();
+      else renderDayView();
+    }
+
+    function renderMonthView() {
+      const y = state.cursorDate.getFullYear();
+      const m = state.cursorDate.getMonth();
+      document.getElementById('calendar-title').textContent = `${y}년 ${m + 1}월`;
+
+      const filtered = getFilteredSchedules();
+
+      // Separate TBD events for this month
+      const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const tbdEvents = filtered.filter(ev => ev.isTBD && ev.startDate.startsWith(monthPrefix));
+      const tbdStrip = document.getElementById('month-tbd-strip');
+      const tbdList = document.getElementById('month-tbd-list');
+      if (tbdEvents.length > 0) {
+        tbdStrip.classList.remove('hidden');
+        tbdList.innerHTML = tbdEvents.map(ev => {
+          const color = getCategoryColor(ev.category);
+          return `
+            <div data-event-id="${ev.id}" class="event-clickable inline-flex items-center gap-2 bg-white border border-amber-300 rounded-xl px-3 py-2 shadow-xs cursor-pointer hover:border-amber-500 transition">
+              ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-7 h-7 rounded-lg object-cover" />` : `<span class="w-3 h-3 rounded-full" style="background-color:${color}"></span>`}
+              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(ev.title)}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+              <button data-host="${escapeHtml(ev.host)}" class="host-clickable text-xs font-bold text-sky-700 hover:underline">(${escapeHtml(ev.host)})</button>
+            </div>
+          `;
+        }).join('');
+        attachCardListeners(tbdList);
+      } else {
+        tbdStrip.classList.add('hidden');
+      }
+
+      // Build weeks array (Sunday to Saturday)
+      const firstOfMonth = new Date(y, m, 1);
+      const lastOfMonth = new Date(y, m + 1, 0);
+      const startGrid = new Date(firstOfMonth);
+      startGrid.setDate(firstOfMonth.getDate() - firstOfMonth.getDay());
+
+      const weeks = [];
+      let cur = new Date(startGrid);
+      while (cur <= lastOfMonth || cur.getDay() !== 0) {
+        const week = [];
+        for (let i = 0; i < 7; i++) {
+          week.push(new Date(cur));
+          cur.setDate(cur.getDate() + 1);
+        }
+        weeks.push(week);
+        if (weeks.length >= 6) break;
+      }
+
+      const regularEvents = filtered.filter(ev => !ev.isTBD);
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      let html = `
+        <div class="grid grid-cols-7 border-b border-slate-200 pb-2.5 mb-1">
+          ${dayNames.map((d, idx) => `
+            <div class="text-center text-xs sm:text-sm font-extrabold ${idx === 0 ? 'text-rose-500' : idx === 6 ? 'text-sky-600' : 'text-slate-600'}">${d}</div>
+          `).join('')}
+        </div>
+        <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+      `;
+
+      weeks.forEach(week => {
+        const wStartStr = formatDateYMD(week[0]);
+        const wEndStr = formatDateYMD(week[6]);
+
+        // Find events overlapping this week
+        const weekEvents = regularEvents.filter(ev => {
+          const evEnd = ev.endDate || ev.startDate;
+          return ev.startDate <= wEndStr && evEnd >= wStartStr;
+        }).sort((a, b) => {
+          // Multi-day events first for clean connected bars
+          const aDur = (parseYMD(a.endDate || a.startDate) - parseYMD(a.startDate));
+          const bDur = (parseYMD(b.endDate || b.startDate) - parseYMD(b.startDate));
+          if (bDur !== aDur) return bDur - aDur;
+          return a.startDate.localeCompare(b.startDate);
+        });
+
+        // Assign horizontal lanes and track overflow per day column (0..6)
+        const lanes = [];
+        const overflowCountByCol = Array(7).fill(0);
+        const visiblePlaced = [];
+
+        weekEvents.forEach(ev => {
+          const evEnd = ev.endDate || ev.startDate;
+          const segStart = ev.startDate < wStartStr ? wStartStr : ev.startDate;
+          const segEnd = evEnd > wEndStr ? wEndStr : evEnd;
+          const startCol = week.findIndex(d => formatDateYMD(d) === segStart);
+          const endCol = week.findIndex(d => formatDateYMD(d) === segEnd);
+          const span = endCol - startCol + 1;
+
+          let laneIdx = 0;
+          while (true) {
+            if (!lanes[laneIdx]) lanes[laneIdx] = Array(7).fill(false);
+            let conflict = false;
+            for (let c = startCol; c <= endCol; c++) {
+              if (lanes[laneIdx][c]) { conflict = true; break; }
+            }
+            if (!conflict) {
+              for (let c = startCol; c <= endCol; c++) lanes[laneIdx][c] = true;
+              break;
+            }
+            laneIdx++;
+          }
+
+          if (laneIdx < MAX_VISIBLE_LANES) {
+            visiblePlaced.push({
+              ev,
+              startCol: startCol + 1,
+              span,
+              laneIdx,
+              isStartCap: ev.startDate >= wStartStr,
+              isEndCap: evEnd <= wEndStr,
+              isMultiDay: ev.startDate !== evEnd
+            });
+          } else {
+            for (let c = startCol; c <= endCol; c++) {
+              overflowCountByCol[c]++;
+            }
+          }
+        });
+
+        const hasAnyOverflow = overflowCountByCol.some(cnt => cnt > 0);
+        const overflowRowIndex = Math.min(lanes.length, MAX_VISIBLE_LANES) + 1;
+
+        html += `<div class="min-h-[126px] sm:min-h-[154px] flex flex-col">`;
+
+        // Day numbers header row (clicking a date opens that day's full list if it has events)
+        html += `<div class="grid grid-cols-7">`;
+        week.forEach((d, idx) => {
+          const dStr = formatDateYMD(d);
+          const isOtherMonth = d.getMonth() !== m;
+          const isToday = dStr === todayStr;
+          const dayTotalCount = regularEvents.filter(ev => {
+            const evEnd = ev.endDate || ev.startDate;
+            return ev.startDate <= dStr && evEnd >= dStr;
+          }).length;
+
+          html += `
+            <div class="px-1.5 pt-2 pb-1 border-r last:border-r-0 border-slate-100 flex items-center justify-between ${isOtherMonth ? 'bg-slate-50/70' : ''}">
+              <button
+                type="button"
+                data-day-str="${dStr}"
+                class="day-open-btn inline-flex items-center justify-center w-7 h-7 text-xs sm:text-sm font-extrabold rounded-full transition ${
+                  isToday ? 'bg-sky-600 text-white shadow-xs' :
+                  isOtherMonth ? 'text-slate-300' :
+                  idx === 0 ? 'text-rose-500 hover:bg-rose-50' : idx === 6 ? 'text-sky-600 hover:bg-sky-50' : 'text-slate-800 hover:bg-slate-100'
+                }"
+                title="${dStr} 일정 보기"
+              >${d.getDate()}</button>
+              ${dayTotalCount >= 2 ? `<span class="hidden sm:inline-block text-[10px] font-mono font-bold text-slate-400 pr-1">${dayTotalCount}건</span>` : ''}
+            </div>
+          `;
+        });
+        html += `</div>`;
+
+        // Event bars grid (connected horizontal bars with larger readable text)
+        html += `<div class="grid grid-cols-7 gap-y-1.5 px-0.5 pb-2.5 flex-1 relative">`;
+        visiblePlaced.forEach(p => {
+          const { ev, startCol, span, laneIdx, isStartCap, isEndCap, isMultiDay } = p;
+          const color = getCategoryColor(ev.category);
+          const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+          const radiusCls = `${isStartCap ? 'rounded-l-lg ml-0.5' : 'rounded-l-none'} ${isEndCap ? 'rounded-r-lg mr-0.5' : 'rounded-r-none'}`;
+
+          html += `
+            <div
+              data-event-id="${ev.id}"
+              style="grid-column: ${startCol} / span ${span}; grid-row: ${laneIdx + 1}; background-color: ${color};"
+              class="event-clickable ${radiusCls} text-white px-2 py-1.5 text-xs sm:text-[13px] font-bold flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition shadow-xs overflow-hidden leading-tight"
+              title="${escapeHtml(ev.title)} (${escapeHtml(ev.status)} / ${escapeHtml(ev.host)})"
+            >
+              ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-5 h-5 rounded object-cover shrink-0 border border-white/50" />` : ''}
+              <span class="truncate flex-1">${isMultiDay && !isStartCap ? '↳ ' : ''}${escapeHtml(ev.title)}</span>
+              <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-bold shrink-0">${escapeHtml(ev.status)}</span>
+              ${isStartCap ? `<span class="hidden lg:inline-block font-mono text-[10px] bg-white/25 px-1.5 py-0.5 rounded shrink-0">${dday.label}</span>` : ''}
+            </div>
+          `;
+        });
+
+        // Overflow "+N건 더보기" badges for crowded days
+        if (hasAnyOverflow) {
+          week.forEach((d, colIdx) => {
+            const extra = overflowCountByCol[colIdx];
+            if (extra > 0) {
+              const dStr = formatDateYMD(d);
+              html += `
+                <button
+                  type="button"
+                  data-day-str="${dStr}"
+                  style="grid-column: ${colIdx + 1} / span 1; grid-row: ${overflowRowIndex};"
+                  class="day-open-btn mx-0.5 px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 text-[11px] sm:text-xs font-extrabold text-center transition truncate"
+                >+${extra}건 더보기</button>
+              `;
+            }
+          });
+        }
+
+        html += `</div></div>`;
+      });
+
+      html += `</div>`;
+      const body = document.getElementById('calendar-body');
+      body.innerHTML = html;
+      attachCardListeners(body);
+
+      body.querySelectorAll('.day-open-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDayListModal(btn.dataset.dayStr);
+        });
+      });
+    }
+
+    function renderWeekView() {
+      document.getElementById('month-tbd-strip').classList.add('hidden');
+      const start = new Date(state.cursorDate);
+      start.setDate(start.getDate() - start.getDay());
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+
+      document.getElementById('calendar-title').textContent =
+        `${start.getFullYear()}년 ${start.getMonth() + 1}월 ${start.getDate()}일 ~ ${end.getMonth() + 1}월 ${end.getDate()}일`;
+
+      const filtered = getFilteredSchedules();
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      let html = `<div class="grid grid-cols-1 md:grid-cols-7 gap-2.5">`;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const dStr = formatDateYMD(d);
+        const isToday = dStr === todayStr;
+
+        const dayEvents = filtered.filter(ev => {
+          if (ev.isTBD) return false;
+          const evEnd = ev.endDate || ev.startDate;
+          return ev.startDate <= dStr && evEnd >= dStr;
+        });
+
+        html += `
+          <div class="rounded-2xl border ${isToday ? 'border-sky-400 bg-sky-50/30' : 'border-slate-200 bg-slate-50/40'} p-3 flex flex-col min-h-[210px]">
+            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200/70">
+              <span class="text-sm font-extrabold ${i === 0 ? 'text-rose-500' : i === 6 ? 'text-sky-600' : 'text-slate-800'}">${dayNames[i]}요일</span>
+              <span class="text-xs sm:text-sm font-mono font-bold px-2.5 py-0.5 rounded-full ${isToday ? 'bg-sky-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${d.getMonth() + 1}/${d.getDate()}</span>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${dayEvents.length === 0 ? `<div class="text-xs text-slate-400 text-center py-8">일정 없음</div>` : dayEvents.map(ev => {
+                const color = getCategoryColor(ev.category);
+                const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+                return `
+                  <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-xl border border-slate-200 hover:border-sky-400 p-2.5 shadow-xs cursor-pointer transition space-y-2">
+                    ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-2 w-full rounded-full" style="background-color:${color}"></div>`}
+                    <div class="flex flex-wrap gap-1">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                      <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
+                    </div>
+                    <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                      <span class="font-mono">${ev.startTime || '09:00'}~</span>
+                      <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+
+      const body = document.getElementById('calendar-body');
+      body.innerHTML = html;
+      attachCardListeners(body);
+    }
+
+    function renderDayView() {
+      document.getElementById('month-tbd-strip').classList.add('hidden');
+      const d = state.cursorDate;
+      const dStr = formatDateYMD(d);
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('calendar-title').textContent =
+        `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})`;
+
+      const dayEvents = getFilteredSchedules().filter(ev => {
+        if (ev.isTBD) return false;
+        const evEnd = ev.endDate || ev.startDate;
+        return ev.startDate <= dStr && evEnd >= dStr;
+      });
+
+      const body = document.getElementById('calendar-body');
+      if (dayEvents.length === 0) {
+        body.innerHTML = `
+          <div class="text-center py-16 text-slate-400">
+            <div class="text-3xl mb-2">✈️</div>
+            <div class="text-base font-bold">선택하신 날짜에 등록된 일정이 없습니다.</div>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${dayEvents.map(ev => {
+            const color = getCategoryColor(ev.category);
+            const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+            return `
+              <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-2xl border border-slate-200 hover:border-sky-400 hover:shadow-md overflow-hidden cursor-pointer transition flex flex-col">
+                ${ev.imageUrl
+                  ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-48 object-cover" />`
+                  : `<div class="h-3.5 w-full" style="background-color:${color}"></div>`
+                }
+                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${dday.cls}">${dday.label}</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</h3>
+                    <p class="text-sm text-slate-600 mt-1.5 font-mono font-semibold">${ev.startDate} ${ev.startTime || ''} ~ ${ev.endDate || ev.startDate} ${ev.endTime || ''}</p>
+                    ${ev.notes ? `<p class="text-sm text-slate-600 mt-2 line-clamp-2">${escapeHtml(ev.notes)}</p>` : ''}
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm">
+                    <span class="text-slate-400 font-semibold">주최자</span>
+                    <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)} →</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      attachCardListeners(body);
+    }
+
+    function attachCardListeners(container) {
+      container.querySelectorAll('.host-clickable').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openHostModal(btn.dataset.host);
+        });
+      });
+      container.querySelectorAll('.event-clickable').forEach(card => {
+        card.addEventListener('click', () => {
+          const ev = state.schedules.find(s => s.id === card.dataset.eventId);
+          if (ev) openDetailModal(ev);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. MODALS (DETAIL & HOST HISTORY)
+    // =========================================================================
+    function openDetailModal(ev) {
+      const color = getCategoryColor(ev.category);
+      const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+
+      const banner = document.getElementById('detail-banner');
+      const img = document.getElementById('detail-img');
+      if (ev.imageUrl) {
+        img.src = ev.imageUrl;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+        banner.style.background = `linear-gradient(135deg, ${color}, #0f172a)`;
+      }
+
+      const catBadge = document.getElementById('detail-cat-badge');
+      catBadge.textContent = ev.category;
+      catBadge.style.backgroundColor = color;
+
+      const statusBadge = document.getElementById('detail-status-badge');
+      statusBadge.textContent = ev.status;
+      statusBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusStyle(ev.status)}`;
+
+      document.getElementById('detail-dday-badge').textContent = dday.label;
+      document.getElementById('detail-title').textContent = ev.title;
+      document.getElementById('detail-start').textContent = ev.isTBD ? `${ev.startDate.slice(0, 7)} (날짜 미정)` : `${ev.startDate} ${ev.startTime || ''}`;
+      document.getElementById('detail-end').textContent = ev.isTBD ? '추후 확정' : `${ev.endDate || ev.startDate} ${ev.endTime || ''}`;
+      document.getElementById('detail-host-name').textContent = ev.host;
+
+      const hostBtn = document.getElementById('detail-host-btn');
+      hostBtn.onclick = () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+        openHostModal(ev.host);
+      };
+
+      document.getElementById('detail-pinned-tag').classList.toggle('hidden', !ev.isPinned);
+
+      const notesWrap = document.getElementById('detail-notes-wrap');
+      if (ev.notes && ev.notes.trim()) {
+        notesWrap.classList.remove('hidden');
+        document.getElementById('detail-notes').textContent = ev.notes;
+      } else {
+        notesWrap.classList.add('hidden');
+      }
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function openHostModal(hostName) {
+      const hostEvents = state.schedules
+        .filter(s => s.host === hostName)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      const upcomingCount = hostEvents.filter(s => s.isTBD || (s.endDate || s.startDate) >= todayStr).length;
+
+      document.getElementById('host-modal-title').textContent = `${hostName}님의 주최 일정 모아보기`;
+      document.getElementById('host-modal-stats').innerHTML = `
+        <span>전체 누적: <strong class="text-white">${hostEvents.length}건</strong></span>
+        <span>•</span>
+        <span>향후 예정: <strong class="text-teal-300">${upcomingCount}건</strong></span>
+      `;
+
+      const list = document.getElementById('host-modal-list');
+      list.innerHTML = hostEvents.map(ev => {
+        const color = getCategoryColor(ev.category);
+        const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+        return `
+          <div data-event-id="${ev.id}" class="host-ev-item bg-white rounded-2xl border border-slate-200 hover:border-sky-400 p-3.5 flex items-center gap-3 cursor-pointer transition">
+            ${ev.imageUrl
+              ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-12 h-12 rounded-xl object-cover shrink-0" />`
+              : `<div class="w-12 h-12 rounded-xl shrink-0 flex items-center justify-center text-white text-xs font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+            }
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${dday.cls}">${dday.label}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                <span class="text-[11px] font-mono text-slate-500">${ev.isTBD ? ev.startDate.slice(0, 7) + ' (미정)' : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`)}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(ev.title)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.host-ev-item').forEach(el => {
+        el.addEventListener('click', () => {
+          document.getElementById('host-modal').classList.add('hidden');
+          const ev = state.schedules.find(s => s.id === el.dataset.eventId);
+          if (ev) openDetailModal(ev);
+        });
+      });
+
+      document.getElementById('host-modal').classList.remove('hidden');
+    }
+
+    function openDayListModal(dateStr) {
+      const d = parseYMD(dateStr);
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayEvents = getFilteredSchedules().filter(ev => {
+        if (ev.isTBD) return false;
+        const evEnd = ev.endDate || ev.startDate;
+        return ev.startDate <= dateStr && evEnd >= dateStr;
+      });
+
+      document.getElementById('day-list-modal-title').textContent =
+        `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]}) 전체 일정 (${dayEvents.length}건)`;
+
+      const body = document.getElementById('day-list-modal-body');
+      if (dayEvents.length === 0) {
+        body.innerHTML = `<div class="text-center py-10 text-sm text-slate-400 font-semibold">이 날짜에 등록된 일정이 없습니다.</div>`;
+      } else {
+        body.innerHTML = dayEvents.map(ev => {
+          const color = getCategoryColor(ev.category);
+          const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
+          return `
+            <div data-event-id="${ev.id}" class="day-modal-item bg-white rounded-2xl border border-slate-200 hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+              ${ev.imageUrl
+                ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
+                : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+              }
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dday.cls}">${dday.label}</span>
+                </div>
+                <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
+                <div class="flex items-center justify-between mt-1.5 text-xs text-slate-500">
+                  <span class="font-mono font-semibold">${ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`}</span>
+                  <button data-host="${escapeHtml(ev.host)}" class="day-modal-host font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.querySelectorAll('.day-modal-host').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('day-list-modal').classList.add('hidden');
+            openHostModal(btn.dataset.host);
+          });
+        });
+
+        body.querySelectorAll('.day-modal-item').forEach(el => {
+          el.addEventListener('click', () => {
+            document.getElementById('day-list-modal').classList.add('hidden');
+            const ev = state.schedules.find(s => s.id === el.dataset.eventId);
+            if (ev) openDetailModal(ev);
+          });
+        });
+      }
+
+      document.getElementById('day-list-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. ADMIN PANEL LIST RENDERING & FORM HELPERS
+    // =========================================================================
+    function renderAdminLists() {
+      const schedListEl = document.getElementById('admin-schedule-list');
+      const schedCountEl = document.getElementById('admin-schedule-count');
+      const catListEl = document.getElementById('admin-category-list');
+
+      if (!schedListEl || !catListEl) return;
+
+      const sortedSchedules = [...state.schedules].sort((a, b) => a.startDate.localeCompare(b.startDate));
+      if (schedCountEl) schedCountEl.textContent = String(sortedSchedules.length);
+
+      if (sortedSchedules.length === 0) {
+        schedListEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">등록된 일정이 없습니다.</div>`;
+      } else {
+        schedListEl.innerHTML = sortedSchedules.map(ev => {
+          const color = getCategoryColor(ev.category);
+          const dateText = ev.isTBD
+            ? `${ev.startDate.slice(0, 7)} (미정)`
+            : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`);
+
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${ev.imageUrl
+                  ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-100" />`
+                  : `<span class="w-3 h-10 rounded-full shrink-0" style="background-color:${color}"></span>`
+                }
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                    ${ev.isPinned ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-700 text-[10px] font-bold">📌 공지</span>` : ''}
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background-color:${color}">${escapeHtml(ev.category)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
+                    <span class="text-[11px] font-mono text-slate-500">${dateText}</span>
+                  </div>
+                  <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(ev.title)}</div>
+                  <div class="text-[11px] text-slate-500">주최: ${escapeHtml(ev.host)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                <button type="button" data-edit-id="${ev.id}" class="admin-edit-sched px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">수정</button>
+                <button type="button" data-del-id="${ev.id}" data-del-title="${escapeHtml(ev.title)}" class="admin-del-sched px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        schedListEl.querySelectorAll('.admin-edit-sched').forEach(btn => {
+          btn.addEventListener('click', () => populateScheduleFormForEdit(btn.dataset.editId));
+        });
+        schedListEl.querySelectorAll('.admin-del-sched').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openConfirm('일정 삭제', `'${btn.dataset.delTitle}' 일정을 삭제하시겠습니까?`, async () => {
+              await deleteScheduleFromDB(btn.dataset.delId);
+              showToast('일정이 삭제되었습니다.');
+            });
+          });
+        });
+      }
+
+      // Render Category List
+      catListEl.innerHTML = state.categories.map(cat => {
+        const count = state.schedules.filter(s => s.category === cat.name).length;
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background-color:${cat.color}"></span>
+              <span class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(cat.name)}</span>
+              <span class="text-xs font-mono text-slate-400">(${count})</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-cat-edit="${cat.id}" class="admin-edit-cat px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">수정</button>
+              <button type="button" data-cat-del="${cat.id}" data-cat-name="${escapeHtml(cat.name)}" class="admin-del-cat px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      catListEl.querySelectorAll('.admin-edit-cat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = state.categories.find(c => c.id === btn.dataset.catEdit);
+          if (!cat) return;
+          document.getElementById('edit-cat-id').value = cat.id;
+          document.getElementById('cat-name-input').value = cat.name;
+          document.getElementById('cat-color-input').value = cat.color;
+          document.getElementById('cat-submit-btn').textContent = '수정 저장';
+          document.getElementById('cat-cancel-btn').classList.remove('hidden');
+        });
+      });
+
+      catListEl.querySelectorAll('.admin-del-cat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfirm('카테고리 삭제', `'${btn.dataset.catName}' 종류를 삭제하시겠습니까?`, async () => {
+            await deleteCategoryFromDB(btn.dataset.catDel);
+            showToast('카테고리가 삭제되었습니다.');
+          });
+        });
+      });
+    }
+
+    function populateScheduleFormForEdit(id) {
+      const ev = state.schedules.find(s => s.id === id);
+      if (!ev) return;
+
+      document.getElementById('edit-schedule-id').value = ev.id;
+      document.getElementById('schedule-form-heading').textContent = '✏️ 일정 수정 모드';
+      document.getElementById('schedule-form-reset').classList.remove('hidden');
+
+      document.getElementById('f-title').value = ev.title || '';
+      document.getElementById('f-host').value = ev.host || '';
+      document.getElementById('f-status').value = ev.status || '모집중';
+      document.getElementById('f-category').value = ev.category || (state.categories[0]?.name || '기타');
+      document.getElementById('f-tbd').checked = Boolean(ev.isTBD);
+      document.getElementById('f-pinned').checked = Boolean(ev.isPinned);
+      document.getElementById('f-start-date').value = ev.startDate || todayStr;
+      document.getElementById('f-start-time').value = ev.startTime || '09:00';
+      document.getElementById('f-end-date').value = ev.endDate || ev.startDate || todayStr;
+      document.getElementById('f-end-time').value = ev.endTime || '18:00';
+      document.getElementById('f-notes').value = ev.notes || '';
+
+      state.uploadedImageBase64 = '';
+      document.getElementById('f-image-file').value = '';
+      if (ev.imageUrl) {
+        if (ev.imageUrl.startsWith('data:image')) {
+          state.uploadedImageBase64 = ev.imageUrl;
+          document.getElementById('f-image-url').value = '';
+        } else {
+          document.getElementById('f-image-url').value = ev.imageUrl;
+        }
+        document.getElementById('f-image-preview').src = ev.imageUrl;
+        document.getElementById('f-image-preview-wrap').classList.remove('hidden');
+      } else {
+        document.getElementById('f-image-url').value = '';
+        document.getElementById('f-image-preview-wrap').classList.add('hidden');
+      }
+
+      document.getElementById('schedule-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetScheduleForm() {
+      document.getElementById('schedule-form').reset();
+      document.getElementById('edit-schedule-id').value = '';
+      document.getElementById('schedule-form-heading').textContent = '✨ 신규 일정 등록';
+      document.getElementById('schedule-form-reset').classList.add('hidden');
+      document.getElementById('f-start-date').value = todayStr;
+      document.getElementById('f-end-date').value = todayStr;
+      document.getElementById('f-start-time').value = '09:00';
+      document.getElementById('f-end-time').value = '18:00';
+      state.uploadedImageBase64 = '';
+      document.getElementById('f-image-preview-wrap').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INTERACTIONS
+    // =========================================================================
+    function bindEvents() {
+      // Search
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderSearchResults();
+      });
+
+      const clearSearch = () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        renderSearchResults();
+      };
+      document.getElementById('search-clear-btn').addEventListener('click', clearSearch);
+      document.getElementById('search-reset-btn-2').addEventListener('click', clearSearch);
+
+      // View Switcher (Month / Week / Day)
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          renderCalendar();
+        });
+      });
+
+      // Calendar Navigation
+      document.getElementById('nav-prev').addEventListener('click', () => {
+        const d = state.cursorDate;
+        if (state.view === 'month') state.cursorDate = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+        else if (state.view === 'week') state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7);
+        else state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+        renderCalendar();
+      });
+
+      document.getElementById('nav-next').addEventListener('click', () => {
+        const d = state.cursorDate;
+        if (state.view === 'month') state.cursorDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+        else if (state.view === 'week') state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
+        else state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+        renderCalendar();
+      });
+
+      document.getElementById('nav-today').addEventListener('click', () => {
+        const t = new Date();
+        state.cursorDate = state.view === 'month'
+          ? new Date(t.getFullYear(), t.getMonth(), 1)
+          : new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        renderCalendar();
+      });
+
+      document.getElementById('jump-year').addEventListener('change', (e) => {
+        const y = Number(e.target.value);
+        state.cursorDate = new Date(y, state.cursorDate.getMonth(), 1);
+        renderCalendar();
+      });
+
+      document.getElementById('jump-month').addEventListener('change', (e) => {
+        const m = Number(e.target.value);
+        state.cursorDate = new Date(state.cursorDate.getFullYear(), m, 1);
+        renderCalendar();
+      });
+
+      // Modal Close Handlers (Buttons & Backdrop)
+      const bindModalClose = (modalId, btnId) => {
+        const modal = document.getElementById(modalId);
+        const btn = document.getElementById(btnId);
+        if (btn) btn.addEventListener('click', () => modal.classList.add('hidden'));
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
+        }
+      };
+      bindModalClose('detail-modal', 'detail-close-btn');
+      bindModalClose('host-modal', 'host-close-btn');
+      bindModalClose('day-list-modal', 'day-list-close-btn');
+      bindModalClose('pin-modal', 'pin-close-btn');
+      bindModalClose('admin-modal', 'admin-close-btn');
+
+      // Confirm Modal
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        state.confirmCallback = null;
+      });
+      document.getElementById('confirm-ok').addEventListener('click', async () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (typeof state.confirmCallback === 'function') {
+          const cb = state.confirmCallback;
+          state.confirmCallback = null;
+          await cb();
+        }
+      });
+
+      // Admin PIN Login
+      document.getElementById('open-admin-btn').addEventListener('click', () => {
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-error').classList.add('hidden');
+        document.getElementById('pin-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pin-input').focus(), 50);
+      });
+
+      document.getElementById('pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('pin-input').value.trim();
+        if (entered === ADMIN_PIN) {
+          document.getElementById('pin-modal').classList.add('hidden');
+          resetScheduleForm();
+          renderAdminLists();
+          document.getElementById('admin-modal').classList.remove('hidden');
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+          document.getElementById('pin-input').select();
+        }
+      });
+
+      // Admin Tabs
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.adminTab;
+          document.querySelectorAll('.admin-tab-btn').forEach(b => {
+            const active = b.dataset.adminTab === target;
+            b.className = `admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap ${
+              active ? 'border-sky-600 text-sky-700' : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`;
+          });
+          ['schedules', 'categories', 'backup'].forEach(tab => {
+            document.getElementById(`admin-tab-${tab}`).classList.toggle('hidden', tab !== target);
+          });
+        });
+      });
+
+      // Schedule Form Image Upload & Preview
+      document.getElementById('f-image-file').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const base64 = await compressImageToBase64(file);
+          state.uploadedImageBase64 = base64;
+          document.getElementById('f-image-url').value = '';
+          document.getElementById('f-image-preview').src = base64;
+          document.getElementById('f-image-preview-wrap').classList.remove('hidden');
+        } catch {
+          showToast('이미지를 불러오는 중 오류가 발생했습니다.', 'error');
+        }
+      });
+
+      document.getElementById('f-image-url').addEventListener('input', (e) => {
+        const url = e.target.value.trim();
+        if (url) {
+          state.uploadedImageBase64 = '';
+          document.getElementById('f-image-preview').src = url;
+          document.getElementById('f-image-preview-wrap').classList.remove('hidden');
+        } else if (!state.uploadedImageBase64) {
+          document.getElementById('f-image-preview-wrap').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('f-image-remove').addEventListener('click', () => {
+        state.uploadedImageBase64 = '';
+        document.getElementById('f-image-file').value = '';
+        document.getElementById('f-image-url').value = '';
+        document.getElementById('f-image-preview-wrap').classList.add('hidden');
+      });
+
+      document.getElementById('f-start-date').addEventListener('change', (e) => {
+        const endInput = document.getElementById('f-end-date');
+        if (!endInput.value || endInput.value < e.target.value) {
+          endInput.value = e.target.value;
+        }
+      });
+
+      document.getElementById('schedule-form-reset').addEventListener('click', resetScheduleForm);
+
+      // Schedule Form Submit
+      document.getElementById('schedule-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-schedule-id').value.trim();
+        const title = document.getElementById('f-title').value.trim();
+        const host = document.getElementById('f-host').value.trim();
+        const status = document.getElementById('f-status').value;
+        const category = document.getElementById('f-category').value;
+        const isTBD = document.getElementById('f-tbd').checked;
+        const isPinned = document.getElementById('f-pinned').checked;
+        const startDate = document.getElementById('f-start-date').value;
+        const startTime = document.getElementById('f-start-time').value || '09:00';
+        const endDate = document.getElementById('f-end-date').value || startDate;
+        const endTime = document.getElementById('f-end-time').value || '18:00';
+        const notes = document.getElementById('f-notes').value.trim();
+        const imageUrl = state.uploadedImageBase64 || document.getElementById('f-image-url').value.trim();
+
+        if (!title || !host || !startDate) {
+          showToast('필수 항목(제목, 주최자, 시작일)을 입력해 주세요.', 'warn');
+          return;
+        }
+        if (endDate < startDate) {
+          showToast('종료일은 시작일보다 빠를 수 없습니다.', 'warn');
+          return;
+        }
+
+        // Check max 10 pinned notices limit
+        if (isPinned) {
+          const otherPinnedCount = state.schedules.filter(s => s.isPinned && s.id !== editId).length;
+          if (otherPinnedCount >= MAX_PINNED) {
+            showToast(`상단 공지는 최대 ${MAX_PINNED}개까지만 등록할 수 있습니다.`, 'warn');
+            return;
+          }
+        }
+
+        const item = {
+          id: editId || `ev-${Date.now()}`,
+          title,
+          host,
+          status,
+          category,
+          isTBD,
+          isPinned,
+          startDate,
+          startTime,
+          endDate,
+          endTime,
+          imageUrl,
+          notes
+        };
+
+        await saveScheduleToDB(item);
+        showToast(editId ? '일정이 수정되었습니다.' : '새 일정이 등록되었습니다.');
+        resetScheduleForm();
+      });
+
+      // Category Form Submit
+      document.getElementById('category-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-cat-id').value.trim();
+        const name = document.getElementById('cat-name-input').value.trim();
+        const color = document.getElementById('cat-color-input').value;
+
+        if (!name) return;
+
+        const duplicate = state.categories.find(c => c.name === name && c.id !== editId);
+        if (duplicate) {
+          showToast('이미 존재하는 카테고리 이름입니다.', 'warn');
+          return;
+        }
+
+        const oldCat = editId ? state.categories.find(c => c.id === editId) : null;
+        const catObj = { id: editId || `cat-${Date.now()}`, name, color };
+        await saveCategoryToDB(catObj);
+
+        // If renamed, update existing schedules referencing old category name
+        if (oldCat && oldCat.name !== name) {
+          const affected = state.schedules.filter(s => s.category === oldCat.name);
+          for (const ev of affected) {
+            await saveScheduleToDB({ ...ev, category: name });
+          }
+        }
+
+        document.getElementById('category-form').reset();
+        document.getElementById('edit-cat-id').value = '';
+        document.getElementById('cat-submit-btn').textContent = '추가';
+        document.getElementById('cat-cancel-btn').classList.add('hidden');
+        showToast(editId ? '카테고리가 수정되었습니다.' : '새 카테고리가 추가되었습니다.');
+      });
+
+      document.getElementById('cat-cancel-btn').addEventListener('click', () => {
+        document.getElementById('category-form').reset();
+        document.getElementById('edit-cat-id').value = '';
+        document.getElementById('cat-submit-btn').textContent = '추가';
+        document.getElementById('cat-cancel-btn').classList.add('hidden');
+      });
+
+      // Backup: Export JSON
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const yearVal = document.getElementById('backup-year-select').value;
+        const filtered = yearVal === 'ALL'
+          ? state.schedules
+          : state.schedules.filter(s => s.startDate.startsWith(yearVal));
+
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          filterYear: yearVal,
+          categories: state.categories,
+          schedules: filtered
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `지구별여행자_일정백업_${yearVal}_${todayStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`${filtered.length}건의 일정을 JSON으로 백업했습니다.`);
+      });
+
+      // Backup: Import / Merge JSON
+      document.getElementById('import-json-input').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const importedCats = Array.isArray(data.categories) ? data.categories : [];
+          const importedScheds = Array.isArray(data.schedules) ? data.schedules : (Array.isArray(data) ? data : []);
+
+          for (const cat of importedCats) {
+            if (cat.id && cat.name) await saveCategoryToDB(cat);
+          }
+          let addedCount = 0;
+          for (const ev of importedScheds) {
+            if (ev.id && ev.title && ev.startDate) {
+              await saveScheduleToDB(ev);
+              addedCount++;
+            }
+          }
+          showToast(`${addedCount}건의 일정 데이터를 복원·병합했습니다.`);
+        } catch {
+          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    bindEvents();
+    initDatabase();
+  </script>
+</body>
+</html>
