@@ -135,6 +135,12 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
+    /* Calendar Hover Preview Popover */
+    #event-hover-popover {
+      transition: opacity 0.14s ease-out, transform 0.14s ease-out;
+      will-change: transform, opacity;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -464,7 +470,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-center sm:text-left">
         <p class="text-sm font-bold text-white">지구별여행자 일정표</p>
-        <p class="text-xs text-slate-400 mt-0.5">SINCE 2024 • 모든 일정은 누적 보관되며 연간 백업을 지원합니다.</p>
+        <p class="text-xs text-slate-400 mt-0.5">SINCE 2024</p>
       </div>
       <button
         id="open-admin-btn"
@@ -965,6 +971,12 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== CALENDAR HOVER PREVIEW POPOVER ==================== -->
+  <div
+    id="event-hover-popover"
+    class="hidden fixed z-[55] pointer-events-none w-[310px] sm:w-[340px] bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden"
+  ></div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-box" class="fixed bottom-5 right-5 z-[70] space-y-2 pointer-events-none"></div>
@@ -2095,153 +2107,158 @@
             </div>
           `;
         }).join('');
-        attachCardListeners(tbdList);
+        attachCardListeners(tbdList, true);
       } else {
         tbdStrip.classList.add('hidden');
       }
 
-      const firstOfMonth = new Date(y, m, 1);
-      const lastOfMonth = new Date(y, m + 1, 0);
-      const startGrid = new Date(firstOfMonth);
-      startGrid.setDate(firstOfMonth.getDate() - firstOfMonth.getDay());
+      const datedEvents = filtered.filter(ev => !ev.isTBD);
+      const firstDay = new Date(y, m, 1);
+      const lastDay = new Date(y, m + 1, 0);
+      const gridStart = new Date(firstDay);
+      gridStart.setDate(firstDay.getDate() - firstDay.getDay());
+      const gridEnd = new Date(lastDay);
+      gridEnd.setDate(lastDay.getDate() + (6 - lastDay.getDay()));
 
       const weeks = [];
-      let cur = new Date(startGrid);
-      while (cur <= lastOfMonth || cur.getDay() !== 0) {
+      let cur = new Date(gridStart);
+      while (cur <= gridEnd) {
         const week = [];
         for (let i = 0; i < 7; i++) {
           week.push(new Date(cur));
           cur.setDate(cur.getDate() + 1);
         }
         weeks.push(week);
-        if (weeks.length >= 6) break;
       }
 
-      const regularEvents = filtered.filter(ev => !ev.isTBD);
-
       let html = `
-        <div class="grid grid-cols-7 border-b border-slate-200 pb-2.5 mb-1">
-          ${DAY_NAMES.map((d, idx) => `
-            <div class="text-center text-sm sm:text-base font-extrabold ${idx === 0 ? 'text-rose-500' : idx === 6 ? 'text-sky-600' : 'text-slate-700'}">${d}</div>
+        <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 rounded-t-xl overflow-hidden">
+          ${DAY_NAMES.map((dn, idx) => `
+            <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold ${idx === 0 ? 'text-rose-500' : idx === 6 ? 'text-sky-600' : 'text-slate-600'}">
+              ${dn}
+            </div>
           `).join('')}
         </div>
-        <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <div class="divide-y divide-slate-200 border-x border-b border-slate-200 rounded-b-xl overflow-hidden bg-white">
       `;
 
       weeks.forEach(week => {
-        const wStartStr = formatDateYMD(week[0]);
-        const wEndStr = formatDateYMD(week[6]);
+        const weekStartStr = formatDateYMD(week[0]);
+        const weekEndStr = formatDateYMD(week[6]);
 
-        const weekEvents = regularEvents.filter(ev => {
+        const weekEvents = datedEvents.filter(ev => {
           const evEnd = ev.endDate || ev.startDate;
-          return ev.startDate <= wEndStr && evEnd >= wStartStr;
+          return ev.startDate <= weekEndStr && evEnd >= weekStartStr;
         }).sort((a, b) => {
-          const aDur = (parseYMD(a.endDate || a.startDate) - parseYMD(a.startDate));
-          const bDur = (parseYMD(b.endDate || b.startDate) - parseYMD(b.startDate));
-          if (bDur !== aDur) return bDur - aDur;
-          return a.startDate.localeCompare(b.startDate);
+          if (a.startDate !== b.startDate) return a.startDate.localeCompare(b.startDate);
+          const durA = (parseYMD(a.endDate || a.startDate) - parseYMD(a.startDate));
+          const durB = (parseYMD(b.endDate || b.startDate) - parseYMD(b.startDate));
+          return durB - durA;
         });
 
         const lanes = [];
-        const overflowCountByCol = Array(7).fill(0);
-        const visiblePlaced = [];
+        const placed = [];
+        const overflowCounts = [0, 0, 0, 0, 0, 0, 0];
 
         weekEvents.forEach(ev => {
           const evEnd = ev.endDate || ev.startDate;
-          const segStart = ev.startDate < wStartStr ? wStartStr : ev.startDate;
-          const segEnd = evEnd > wEndStr ? wEndStr : evEnd;
-          const startCol = week.findIndex(d => formatDateYMD(d) === segStart);
-          const endCol = week.findIndex(d => formatDateYMD(d) === segEnd);
-          const span = endCol - startCol + 1;
+          const clampedStart = ev.startDate < weekStartStr ? weekStartStr : ev.startDate;
+          const clampedEnd = evEnd > weekEndStr ? weekEndStr : evEnd;
+          const startColIdx = Math.round((parseYMD(clampedStart) - week[0]) / 86400000);
+          const endColIdx = Math.round((parseYMD(clampedEnd) - week[0]) / 86400000);
 
           let laneIdx = 0;
           while (true) {
             if (!lanes[laneIdx]) lanes[laneIdx] = Array(7).fill(false);
             let conflict = false;
-            for (let c = startCol; c <= endCol; c++) {
+            for (let c = startColIdx; c <= endColIdx; c++) {
               if (lanes[laneIdx][c]) { conflict = true; break; }
             }
-            if (!conflict) {
-              for (let c = startCol; c <= endCol; c++) lanes[laneIdx][c] = true;
-              break;
-            }
+            if (!conflict) break;
             laneIdx++;
           }
 
+          for (let c = startColIdx; c <= endColIdx; c++) {
+            lanes[laneIdx][c] = true;
+          }
+
           if (laneIdx < MAX_VISIBLE_LANES) {
-            visiblePlaced.push({
+            placed.push({
               ev,
-              startCol: startCol + 1,
-              span,
               laneIdx,
-              isStartCap: ev.startDate >= wStartStr,
-              isEndCap: evEnd <= wEndStr,
+              startCol: startColIdx + 1,
+              span: endColIdx - startColIdx + 1,
+              isStartCap: ev.startDate >= weekStartStr,
+              isEndCap: evEnd <= weekEndStr,
               isMultiDay: ev.startDate !== evEnd
             });
           } else {
-            for (let c = startCol; c <= endCol; c++) {
-              overflowCountByCol[c]++;
+            for (let c = startColIdx; c <= endColIdx; c++) {
+              overflowCounts[c]++;
             }
           }
         });
 
-        const hasAnyOverflow = overflowCountByCol.some(cnt => cnt > 0);
-        const overflowRowIndex = Math.min(lanes.length, MAX_VISIBLE_LANES) + 1;
+        html += `<div class="min-h-[120px] sm:min-h-[146px] flex flex-col">`;
 
-        html += `<div class="min-h-[138px] sm:min-h-[168px] flex flex-col">`;
-
-        // Day numbers header row
-        html += `<div class="grid grid-cols-7">`;
-        week.forEach((d, idx) => {
-          const dStr = formatDateYMD(d);
-          const isOtherMonth = d.getMonth() !== m;
+        // Day Number Header Row
+        html += `<div class="grid grid-cols-7 divide-x divide-slate-100">`;
+        week.forEach((dayDate, idx) => {
+          const dStr = formatDateYMD(dayDate);
+          const inMonth = dayDate.getMonth() === m;
           const isToday = dStr === todayStr;
-          const dayTotalCount = regularEvents.filter(ev => {
-            const evEnd = ev.endDate || ev.startDate;
-            return ev.startDate <= dStr && evEnd >= dStr;
-          }).length;
+          const dayNumCls = isToday
+            ? 'bg-sky-600 text-white px-2 py-0.5 rounded-lg shadow-xs'
+            : !inMonth
+              ? 'text-slate-300'
+              : idx === 0
+                ? 'text-rose-600'
+                : idx === 6
+                  ? 'text-sky-700'
+                  : 'text-slate-800';
 
           html += `
-            <div class="px-1.5 pt-2 pb-1 border-r last:border-r-0 border-slate-100 flex items-center justify-between ${isOtherMonth ? 'bg-slate-50/70' : ''}">
+            <div class="px-1.5 sm:px-2 pt-1.5 pb-1 flex items-center justify-between ${!inMonth ? 'bg-slate-50/70' : ''}">
               <button
                 type="button"
-                data-day-str="${dStr}"
-                class="day-open-btn inline-flex items-center justify-center gap-0.5 px-2 h-7 sm:h-8 text-sm sm:text-base font-extrabold rounded-full transition ${
-                  isToday ? 'bg-sky-600 text-white shadow-xs' :
-                  isOtherMonth ? 'text-slate-300' :
-                  idx === 0 ? 'text-rose-500 hover:bg-rose-50' : idx === 6 ? 'text-sky-600 hover:bg-sky-50' : 'text-slate-900 hover:bg-slate-100'
-                }"
-                title="${formatDateWithDay(dStr, true)} 일정 보기"
+                data-date="${dStr}"
+                class="day-open-btn text-xs sm:text-sm font-extrabold font-mono hover:underline cursor-pointer ${dayNumCls}"
+                title="${formatDateWithDay(dStr, true)} 일정 전체 보기"
               >
-                <span>${d.getDate()}</span>
-                <span class="hidden sm:inline text-[11px] font-bold opacity-75">(${DAY_NAMES[idx]})</span>
+                ${dayDate.getDate()}<span class="text-[10px] sm:text-xs font-sans font-bold opacity-75">(${DAY_NAMES[idx]})</span>
               </button>
-              ${dayTotalCount >= 2 ? `<span class="hidden sm:inline-block text-[11px] font-mono font-bold text-slate-400 pr-1">${dayTotalCount}건</span>` : ''}
+              ${isToday ? `<span class="hidden sm:inline text-[10px] font-extrabold text-sky-600">TODAY</span>` : ''}
             </div>
           `;
         });
         html += `</div>`;
 
-        // Event bars grid (Unified compact badges: NEW, 마감임박, 기간, 날짜, 인원, 상태, D-Day)
-        html += `<div class="grid grid-cols-7 gap-y-1.5 px-0.5 pb-2.5 flex-1 relative">`;
-        visiblePlaced.forEach(p => {
-          const { ev, startCol, span, laneIdx, isStartCap, isEndCap, isMultiDay } = p;
+        // Multi-day Connected Event Bars Grid
+        html += `<div class="grid grid-cols-7 gap-x-1 gap-y-1 px-1 pb-1.5 flex-1 content-start">`;
+        placed.forEach(({ ev, laneIdx, startCol, span, isStartCap, isEndCap, isMultiDay }) => {
           const color = getCategoryColor(ev.category);
           const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
-          const radiusCls = `${isStartCap ? 'rounded-l-lg ml-0.5' : 'rounded-l-none'} ${isEndCap ? 'rounded-r-lg mr-0.5' : 'rounded-r-none'}`;
-          const barDateText = formatDateRangeWithDay(ev.startDate, ev.endDate, false, false);
-          const durText = getDurationText(ev.startDate, ev.endDate, false);
+          const barDateText = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, false);
           const capText = formatCapacity(ev.capacity);
           const urgent = isUrgentClosingSoon(ev);
           const isNew = isNewSchedule(ev);
-          const barRing = urgent ? 'ring-2 ring-rose-500' : isNew ? 'ring-2 ring-violet-400' : '';
+
+          let radiusCls = 'rounded-none';
+          if (isStartCap && isEndCap) radiusCls = 'rounded-lg';
+          else if (isStartCap) radiusCls = 'rounded-l-lg rounded-r-none';
+          else if (isEndCap) radiusCls = 'rounded-r-lg rounded-l-none';
+
+          const barRing = urgent
+            ? 'ring-2 ring-rose-400'
+            : isNew
+              ? 'ring-2 ring-violet-300'
+              : '';
 
           html += `
             <div
               data-event-id="${ev.id}"
               style="grid-column: ${startCol} / span ${span}; grid-row: ${laneIdx + 1}; background-color: ${ev.status === '취소' ? '#94a3b8' : color};"
               class="event-clickable ${radiusCls} ${barRing} text-white px-2 py-1.5 text-xs sm:text-[13px] font-bold flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition shadow-xs overflow-hidden leading-tight ${ev.status === '취소' ? 'opacity-75' : ''}"
-              title="${isNew ? '[NEW] ' : ''}${urgent ? '[마감임박] ' : ''}${escapeHtml(ev.title)} | ${barDateText}${durText ? ` (${durText})` : ''} | 모집인원: ${capText} (${escapeHtml(ev.status)} / ${escapeHtml(ev.host)})"
             >
               ${isStartCap ? getNewBadgeHtml(ev, true) : ''}
               ${isStartCap ? getUrgentBadgeHtml(ev, true) : ''}
@@ -2256,240 +2273,339 @@
             </div>
           `;
         });
+        html += `</div>`;
 
-        if (hasAnyOverflow) {
-          week.forEach((d, colIdx) => {
-            const extra = overflowCountByCol[colIdx];
-            if (extra > 0) {
-              const dStr = formatDateYMD(d);
+        // Overflow "+N건 더보기" Row
+        if (overflowCounts.some(c => c > 0)) {
+          html += `<div class="grid grid-cols-7 gap-1 px-1 pb-1.5">`;
+          overflowCounts.forEach((cnt, idx) => {
+            const dStr = formatDateYMD(week[idx]);
+            if (cnt > 0) {
               html += `
                 <button
                   type="button"
-                  data-day-str="${dStr}"
-                  style="grid-column: ${colIdx + 1} / span 1; grid-row: ${overflowRowIndex};"
-                  class="day-open-btn mx-0.5 px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 text-[11px] sm:text-xs font-extrabold text-center transition truncate"
-                >+${extra}건 더보기</button>
+                  data-date="${dStr}"
+                  class="day-open-btn w-full text-center py-0.5 rounded-md bg-slate-100 hover:bg-sky-100 text-[11px] font-extrabold text-sky-700 transition cursor-pointer"
+                >
+                  +${cnt}건 더보기
+                </button>
               `;
+            } else {
+              html += `<div></div>`;
             }
           });
+          html += `</div>`;
         }
 
-        html += `</div></div>`;
+        html += `</div>`;
       });
 
       html += `</div>`;
       const body = document.getElementById('calendar-body');
       body.innerHTML = html;
-      attachCardListeners(body);
+      attachCardListeners(body, true);
 
       body.querySelectorAll('.day-open-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          openDayListModal(btn.dataset.dayStr);
+          hideHoverPopover();
+          openDayListModal(btn.dataset.date);
         });
       });
     }
 
     function renderWeekView() {
       document.getElementById('month-tbd-strip').classList.add('hidden');
-      const start = new Date(state.cursorDate);
-      start.setDate(start.getDate() - start.getDay());
-      const end = new Date(start);
-      end.setDate(start.getDate() + 6);
 
+      const base = new Date(state.cursorDate);
+      const weekStart = new Date(base);
+      weekStart.setDate(base.getDate() - base.getDay());
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(weekStart);
+        d.setDate(weekStart.getDate() + i);
+        days.push(d);
+      }
+
+      const startStr = formatDateYMD(days[0]);
+      const endStr = formatDateYMD(days[6]);
       document.getElementById('calendar-title').textContent =
-        `${start.getFullYear()}년 ${start.getMonth() + 1}월 ${start.getDate()}일(${DAY_NAMES[start.getDay()]}) ~ ${end.getMonth() + 1}월 ${end.getDate()}일(${DAY_NAMES[end.getDay()]})`;
+        `${formatDateWithDay(startStr, true)} ~ ${formatDateWithDay(endStr, false)}`;
 
-      const filtered = getFilteredSchedules();
+      const filtered = getFilteredSchedules().filter(ev => !ev.isTBD);
 
       let html = `<div class="grid grid-cols-1 md:grid-cols-7 gap-2.5">`;
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
+      days.forEach((d, idx) => {
         const dStr = formatDateYMD(d);
         const isToday = dStr === todayStr;
-
         const dayEvents = filtered.filter(ev => {
-          if (ev.isTBD) return false;
           const evEnd = ev.endDate || ev.startDate;
           return ev.startDate <= dStr && evEnd >= dStr;
         });
 
         html += `
-          <div class="rounded-2xl border ${isToday ? 'border-sky-400 bg-sky-50/30' : 'border-slate-200 bg-slate-50/40'} p-3 flex flex-col min-h-[220px]">
-            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200/70">
-              <span class="text-base font-extrabold ${i === 0 ? 'text-rose-500' : i === 6 ? 'text-sky-600' : 'text-slate-900'}">${d.getMonth() + 1}.${d.getDate()}(${DAY_NAMES[i]})</span>
-              ${isToday ? `<span class="ui-badge bg-sky-600 text-white">오늘</span>` : ''}
+          <div class="rounded-2xl border ${isToday ? 'border-sky-400 bg-sky-50/40' : 'border-slate-200 bg-slate-50/50'} flex flex-col min-h-[160px] md:min-h-[360px] overflow-hidden">
+            <div class="px-3 py-2.5 border-b ${isToday ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-slate-200'} flex items-center justify-between">
+              <span class="text-sm font-extrabold font-mono ${isToday ? 'text-white' : idx === 0 ? 'text-rose-600' : idx === 6 ? 'text-sky-700' : 'text-slate-800'}">
+                ${d.getMonth() + 1}.${d.getDate()}(${DAY_NAMES[idx]})
+              </span>
+              <span class="text-[11px] font-bold ${isToday ? 'text-sky-100' : 'text-slate-400'}">${dayEvents.length}건</span>
             </div>
-            <div class="space-y-2.5 flex-1">
-              ${dayEvents.length === 0 ? `<div class="text-xs text-slate-400 text-center py-8">일정 없음</div>` : dayEvents.map(ev => {
-                const color = getCategoryColor(ev.category);
-                const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, false, false);
-                const durationBadge = getDurationBadgeHtml(ev);
-                const capBadge = getCapacityBadgeHtml(ev, true);
-                const urgent = isUrgentClosingSoon(ev);
-                const isNew = isNewSchedule(ev);
-                const cardBorder = urgent
-                  ? 'border-rose-300 ring-1 ring-rose-200/80'
-                  : isNew
-                    ? 'border-violet-300 ring-1 ring-violet-200/70'
-                    : 'border-slate-200';
-                return `
-                  <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-xl border ${cardBorder} hover:border-sky-400 p-2.5 shadow-xs cursor-pointer transition space-y-2">
-                    ${renderHeartBtnHtml(ev.id, 'card')}
-                    ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-2 w-full rounded-full" style="background-color:${color}"></div>`}
-                    <div class="pr-8">${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}</div>
-                    <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-                    <div class="text-xs sm:text-[13px] font-mono font-extrabold text-sky-800 bg-sky-50 px-2 py-1 rounded-lg flex flex-wrap items-center justify-between gap-1">
-                      <span>📅 ${dateLabel}</span>
-                      ${durationBadge}
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
-                      ${capBadge}
-                      <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="p-2 space-y-2 flex-1">
+              ${dayEvents.length === 0
+                ? `<div class="text-center py-6 text-xs text-slate-400">일정 없음</div>`
+                : dayEvents.map(ev => {
+                    const color = getCategoryColor(ev.category);
+                    const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, false);
+                    const durationBadge = getDurationBadgeHtml(ev);
+                    return `
+                      <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-xl border border-slate-200 hover:border-sky-400 p-2.5 shadow-2xs cursor-pointer transition space-y-1.5">
+                        ${renderHeartBtnHtml(ev.id, 'card')}
+                        <div class="h-1.5 rounded-full w-10" style="background-color:${ev.status === '취소' ? '#94a3b8' : color}"></div>
+                        ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-20 object-cover rounded-lg border border-slate-100" />` : ''}
+                        <div class="pr-8">
+                          ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
+                        </div>
+                        <div class="text-sm font-extrabold leading-snug ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(ev.title)}</div>
+                        <div class="flex flex-wrap items-center gap-1 text-xs font-mono font-bold text-sky-800">
+                          <span>📅 ${dateLabel}</span>
+                          ${durationBadge}
+                        </div>
+                        <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 text-[11px] text-slate-500">
+                          <span>👥 ${escapeHtml(formatCapacity(ev.capacity))}</span>
+                          <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline truncate">👤 ${escapeHtml(ev.host)}</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')
+              }
             </div>
           </div>
         `;
-      }
+      });
       html += `</div>`;
 
       const body = document.getElementById('calendar-body');
       body.innerHTML = html;
-      attachCardListeners(body);
+      attachCardListeners(body, true);
     }
 
     function renderDayView() {
       document.getElementById('month-tbd-strip').classList.add('hidden');
-      const d = state.cursorDate;
-      const dStr = formatDateYMD(d);
-      document.getElementById('calendar-title').textContent =
-        `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY_NAMES[d.getDay()]}요일)`;
+      const dayStr = formatDateYMD(state.cursorDate);
+      document.getElementById('calendar-title').textContent = formatDateWithDay(dayStr, true);
 
       const dayEvents = getFilteredSchedules().filter(ev => {
         if (ev.isTBD) return false;
         const evEnd = ev.endDate || ev.startDate;
-        return ev.startDate <= dStr && evEnd >= dStr;
+        return ev.startDate <= dayStr && evEnd >= dayStr;
       });
 
       const body = document.getElementById('calendar-body');
       if (dayEvents.length === 0) {
         body.innerHTML = `
-          <div class="text-center py-16 text-slate-400">
-            <div class="text-3xl mb-2">✈️</div>
-            <div class="text-base font-bold">선택하신 날짜에 등록된 일정이 없습니다.</div>
+          <div class="text-center py-16 space-y-2">
+            <div class="text-3xl">🗓️</div>
+            <p class="text-base font-extrabold text-slate-700">${formatDateWithDay(dayStr, true)}에는 등록된 일정이 없습니다.</p>
+            <p class="text-xs text-slate-400">상단 화살표로 다른 날짜를 확인하거나 월간 보기에서 전체 일정을 확인해 보세요.</p>
           </div>
         `;
         return;
       }
 
       body.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-3.5 max-w-3xl mx-auto">
           ${dayEvents.map(ev => {
             const color = getCategoryColor(ev.category);
             const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
             const durationBadge = getDurationBadgeHtml(ev);
-            const capBadge = getCapacityBadgeHtml(ev);
-            const urgent = isUrgentClosingSoon(ev);
-            const isNew = isNewSchedule(ev);
-            const cardBorder = urgent
-              ? 'border-rose-300 ring-1 ring-rose-200/80'
-              : isNew
-                ? 'border-violet-300 ring-1 ring-violet-200/70'
-                : 'border-slate-200';
             return `
-              <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 hover:shadow-md overflow-hidden cursor-pointer transition flex flex-col">
+              <div data-event-id="${ev.id}" class="event-clickable relative bg-white hover:bg-sky-50/40 rounded-2xl border border-slate-200 hover:border-sky-400 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row gap-4 cursor-pointer transition">
                 ${renderHeartBtnHtml(ev.id, 'card')}
                 ${ev.imageUrl
-                  ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-48 object-cover" />`
-                  : `<div class="h-3.5 w-full" style="background-color:${color}"></div>`
+                  ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full sm:w-28 h-40 sm:h-28 rounded-xl object-cover shrink-0 border border-slate-100" />`
+                  : `<div class="w-full sm:w-28 h-24 sm:h-28 rounded-xl shrink-0 flex items-center justify-center text-white text-lg font-extrabold" style="background-color:${ev.status === '취소' ? '#94a3b8' : color}">${escapeHtml(ev.category)}</div>`
                 }
-                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <div class="mb-2.5 pr-9">
-                      ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
-                    </div>
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</h3>
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-sm sm:text-base font-mono font-extrabold text-sky-900">
-                        <span>📅 ${dateLabel}</span>
-                        <span class="text-xs text-sky-600 font-bold">(${ev.startTime || '09:00'} ~ ${ev.endTime || '18:00'})</span>
-                      </div>
-                      ${durationBadge}
-                    </div>
-                    ${ev.notes ? `<p class="text-sm text-slate-600 mt-2.5 line-clamp-2">${escapeHtml(ev.notes)}</p>` : ''}
+                <div class="min-w-0 flex-1 space-y-2 pr-8">
+                  ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true, showPinned: true })}
+                  <h3 class="text-lg sm:text-xl font-extrabold leading-snug ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(ev.title)}</h3>
+                  <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base font-mono font-extrabold text-sky-900">
+                    <span>📅 ${dateLabel}</span>
+                    ${durationBadge}
+                    <span class="text-xs font-semibold text-slate-500">⏰ ${ev.startTime || '09:00'} ~ ${ev.endTime || '18:00'}</span>
                   </div>
-                  <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm">
-                    ${capBadge}
-                    <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)} →</button>
+                  <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs sm:text-sm text-slate-600">
+                    ${getCapacityBadgeHtml(ev)}
+                    <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 주최: ${escapeHtml(ev.host)}</button>
                   </div>
+                  ${ev.notes ? `<p class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">${escapeHtml(ev.notes)}</p>` : ''}
                 </div>
               </div>
             `;
           }).join('')}
         </div>
       `;
-      attachCardListeners(body);
+      attachCardListeners(body, true);
     }
 
-    function attachCardListeners(container) {
+    // =========================================================================
+    // 6-B. CALENDAR HOVER PREVIEW POPOVER (마우스 오버 간략 팝업)
+    // =========================================================================
+    let hoverPopoverActiveId = null;
+
+    function positionHoverPopover(clientX, clientY) {
+      const pop = document.getElementById('event-hover-popover');
+      if (!pop || pop.classList.contains('hidden')) return;
+
+      const margin = 14;
+      const offset = 16;
+      const rect = pop.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let left = clientX + offset;
+      let top = clientY + offset;
+
+      if (left + rect.width + margin > vw) {
+        left = clientX - rect.width - offset;
+      }
+      if (left < margin) left = margin;
+
+      if (top + rect.height + margin > vh) {
+        top = clientY - rect.height - offset;
+      }
+      if (top < margin) top = margin;
+
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    function showHoverPopover(ev, clientX, clientY) {
+      const pop = document.getElementById('event-hover-popover');
+      if (!pop || !ev) return;
+
+      if (hoverPopoverActiveId !== ev.id) {
+        hoverPopoverActiveId = ev.id;
+        const color = getCategoryColor(ev.category);
+        const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+        const durationBadge = getDurationBadgeHtml(ev);
+        const capText = formatCapacity(ev.capacity);
+        const timeText = ev.isTBD ? '' : `${ev.startTime || '09:00'} ~ ${ev.endTime || '18:00'}`;
+
+        pop.innerHTML = `
+          ${ev.imageUrl
+            ? `<div class="relative h-28 w-full bg-slate-900 overflow-hidden">
+                 <img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-full h-full object-cover" />
+                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-transparent to-transparent"></div>
+                 ${ev.isPinned ? `<span class="absolute top-2 left-2 ui-badge bg-teal-600/95 text-white shadow-xs">📌 주요 일정</span>` : ''}
+               </div>`
+            : `<div class="h-2.5 w-full" style="background-color:${ev.status === '취소' ? '#94a3b8' : color}"></div>`
+          }
+          <div class="p-3.5 space-y-2.5">
+            ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true, showPinned: !ev.imageUrl })}
+            <h4 class="text-[15px] font-extrabold leading-snug ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'}">
+              ${escapeHtml(ev.title)}
+            </h4>
+            <div class="bg-sky-50/90 border border-sky-100 rounded-xl px-2.5 py-2 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs sm:text-[13px] font-mono font-extrabold text-sky-900">📅 ${dateLabel}</span>
+                ${durationBadge}
+              </div>
+              ${timeText ? `<div class="text-[11px] font-mono font-semibold text-sky-700">⏰ ${timeText}</div>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-600 pt-0.5">
+              <span class="font-extrabold text-slate-800 truncate">👤 주최: <span class="text-sky-700">${escapeHtml(ev.host)}</span></span>
+              <span class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 shrink-0">👥 ${escapeHtml(capText)}</span>
+            </div>
+            ${ev.notes && ev.notes.trim()
+              ? `<p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 line-clamp-2 leading-relaxed">${escapeHtml(ev.notes)}</p>`
+              : ''
+            }
+            <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+              <span>${isFavorite(ev.id) ? '❤️ 관심일정 등록됨' : '🤍 하트로 관심일정 찜하기'}</span>
+              <span class="text-sky-600 font-bold">클릭하여 상세보기 →</span>
+            </div>
+          </div>
+        `;
+      }
+
+      pop.classList.remove('hidden');
+      positionHoverPopover(clientX, clientY);
+    }
+
+    function hideHoverPopover() {
+      const pop = document.getElementById('event-hover-popover');
+      if (pop) pop.classList.add('hidden');
+      hoverPopoverActiveId = null;
+    }
+
+    function attachCardListeners(container, enableHoverPreview = false) {
       container.querySelectorAll('.fav-toggle-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          hideHoverPopover();
           toggleFavorite(btn.dataset.favId);
         });
       });
       container.querySelectorAll('.host-clickable').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          hideHoverPopover();
           openHostModal(btn.dataset.host);
         });
       });
       container.querySelectorAll('.event-clickable').forEach(card => {
         card.addEventListener('click', () => {
+          hideHoverPopover();
           const ev = state.schedules.find(s => s.id === card.dataset.eventId);
           if (ev) openDetailModal(ev);
         });
+
+        if (enableHoverPreview) {
+          card.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'touch') return;
+            const ev = state.schedules.find(s => s.id === card.dataset.eventId);
+            if (ev) showHoverPopover(ev, e.clientX, e.clientY);
+          });
+          card.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            positionHoverPopover(e.clientX, e.clientY);
+          });
+          card.addEventListener('pointerleave', () => {
+            hideHoverPopover();
+          });
+        }
       });
     }
 
     // =========================================================================
-    // 7. MODALS (DETAIL & HOST HISTORY & DAY LIST & FAVORITES)
+    // 7. MODALS (DETAIL / HOST ARCHIVE / DAY OVERFLOW / FAVORITES)
     // =========================================================================
-    function updateDetailFavButton(evId) {
+    function updateDetailFavButton(id) {
       const btn = document.getElementById('detail-fav-btn');
       if (!btn) return;
-      const active = isFavorite(evId);
+      const active = isFavorite(id);
       btn.textContent = active ? '❤️' : '🤍';
-      btn.title = active ? '관심일정 해제' : '관심일정 추가';
+      btn.title = active ? '관심일정 해제' : '관심일정 등록';
     }
 
     function openDetailModal(ev) {
+      hideHoverPopover();
       state.activeDetailId = ev.id;
-      updateDetailFavButton(ev.id);
-      const favBtn = document.getElementById('detail-fav-btn');
-      if (favBtn) {
-        favBtn.onclick = (e) => {
-          e.stopPropagation();
-          toggleFavorite(ev.id);
-        };
-      }
-
       const color = getCategoryColor(ev.category);
       const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
-      const durText = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
+      const dur = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
 
       const banner = document.getElementById('detail-banner');
+      banner.style.backgroundColor = ev.status === '취소' ? '#475569' : color;
+
       const img = document.getElementById('detail-img');
       if (ev.imageUrl) {
         img.src = ev.imageUrl;
         img.classList.remove('hidden');
       } else {
+        img.src = '';
         img.classList.add('hidden');
-        banner.style.background = `linear-gradient(135deg, ${color}, #0f172a)`;
       }
 
       document.getElementById('detail-new-badge').classList.toggle('hidden', !isNewSchedule(ev));
@@ -2509,612 +2625,283 @@
         `📅 ${formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true)}`;
 
       const durBadge = document.getElementById('detail-duration-badge');
-      if (durText) {
-        durBadge.textContent = durText;
+      if (dur) {
+        durBadge.textContent = dur;
         durBadge.classList.remove('hidden');
       } else {
         durBadge.classList.add('hidden');
       }
 
-      document.getElementById('detail-start').textContent = ev.isTBD
-        ? `${ev.startDate.slice(0, 7).replace('-', '.')} (날짜 미정)`
-        : `${formatDateWithDay(ev.startDate, true)} ${ev.startTime || ''}`;
-      document.getElementById('detail-end').textContent = ev.isTBD
-        ? '추후 확정'
-        : `${formatDateWithDay(ev.endDate || ev.startDate, true)} ${ev.endTime || ''}`;
+      if (ev.isTBD) {
+        document.getElementById('detail-start').textContent = `${ev.startDate.slice(0, 4)}년 ${Number(ev.startDate.slice(5, 7))}월 (일정 미정)`;
+        document.getElementById('detail-end').textContent = '추후 공지';
+      } else {
+        document.getElementById('detail-start').textContent = `${formatDateWithDay(ev.startDate, true)} ${ev.startTime || '09:00'}`;
+        document.getElementById('detail-end').textContent = `${formatDateWithDay(ev.endDate || ev.startDate, true)} ${ev.endTime || '18:00'}`;
+      }
+
       document.getElementById('detail-host-name').textContent = ev.host;
+      document.getElementById('detail-host-btn').dataset.host = ev.host;
       document.getElementById('detail-capacity').textContent = `👥 ${formatCapacity(ev.capacity)}`;
-
-      const hostBtn = document.getElementById('detail-host-btn');
-      hostBtn.onclick = () => {
-        document.getElementById('detail-modal').classList.add('hidden');
-        openHostModal(ev.host);
-      };
-
       document.getElementById('detail-pinned-tag').classList.toggle('hidden', !ev.isPinned);
 
       const notesWrap = document.getElementById('detail-notes-wrap');
       if (ev.notes && ev.notes.trim()) {
-        notesWrap.classList.remove('hidden');
         document.getElementById('detail-notes').textContent = ev.notes;
+        notesWrap.classList.remove('hidden');
       } else {
         notesWrap.classList.add('hidden');
       }
 
+      updateDetailFavButton(ev.id);
       document.getElementById('detail-modal').classList.remove('hidden');
     }
 
     function openHostModal(hostName) {
-      const hostEvents = getPublicSchedules()
-        .filter(s => s.host === hostName)
+      hideHoverPopover();
+      const list = getPublicSchedules()
+        .filter(ev => ev.host === hostName)
         .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
-      const upcomingCount = hostEvents.filter(s => s.status !== '취소' && (s.isTBD || (s.endDate || s.startDate) >= todayStr)).length;
-
-      document.getElementById('host-modal-title').textContent = `${hostName}님의 주최 일정 모아보기`;
+      const recruitingCount = list.filter(ev => RECRUITING_STATUSES.includes(ev.status)).length;
+      document.getElementById('host-modal-title').textContent = `👤 ${hostName}님의 주최 일정 모아보기`;
       document.getElementById('host-modal-stats').innerHTML = `
-        <span>전체 누적: <strong class="text-white">${hostEvents.length}건</strong></span>
-        <span>•</span>
-        <span>향후 예정: <strong class="text-teal-300">${upcomingCount}건</strong></span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/15 font-bold">총 ${list.length}건</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 font-bold">모집중 ${recruitingCount}건</span>
       `;
 
-      const list = document.getElementById('host-modal-list');
-      list.innerHTML = hostEvents.map(ev => {
-        const color = getCategoryColor(ev.category);
-        const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
-        const durationBadge = getDurationBadgeHtml(ev);
-        const capBadge = getCapacityBadgeHtml(ev, true);
-        const urgent = isUrgentClosingSoon(ev);
-        const isNew = isNewSchedule(ev);
-        const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
-        return `
-          <div data-event-id="${ev.id}" class="host-ev-item relative bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition">
-            ${renderHeartBtnHtml(ev.id, 'card')}
-            ${ev.imageUrl
-              ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
-              : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
-            }
-            <div class="min-w-0 flex-1 pr-8">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
-                ${capBadge}
-              </div>
-              <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-              <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
-                ${durationBadge}
+      const container = document.getElementById('host-modal-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">등록된 일정이 없습니다.</div>`;
+      } else {
+        container.innerHTML = list.map(ev => {
+          const color = getCategoryColor(ev.category);
+          const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+          return `
+            <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-2xl border border-slate-200 hover:border-sky-400 p-3.5 flex items-start gap-3 cursor-pointer transition shadow-2xs">
+              ${renderHeartBtnHtml(ev.id, 'card')}
+              ${ev.imageUrl
+                ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100" />`
+                : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-xs font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+              }
+              <div class="min-w-0 flex-1 pr-8 space-y-1.5">
+                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
+                <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-mono font-extrabold text-sky-800">
+                  <span>📅 ${dateLabel}</span>
+                  ${getDurationBadgeHtml(ev)}
+                  ${getCapacityBadgeHtml(ev, true)}
+                </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+        attachCardListeners(container, false);
+      }
 
-      list.querySelectorAll('.fav-toggle-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleFavorite(btn.dataset.favId);
-          openHostModal(hostName);
-        });
-      });
-
-      list.querySelectorAll('.host-ev-item').forEach(el => {
-        el.addEventListener('click', () => {
-          document.getElementById('host-modal').classList.add('hidden');
-          const ev = state.schedules.find(s => s.id === el.dataset.eventId);
-          if (ev) openDetailModal(ev);
-        });
-      });
-
+      document.getElementById('detail-modal').classList.add('hidden');
       document.getElementById('host-modal').classList.remove('hidden');
     }
 
     function openDayListModal(dateStr) {
-      const d = parseYMD(dateStr);
+      hideHoverPopover();
       const dayEvents = getFilteredSchedules().filter(ev => {
         if (ev.isTBD) return false;
         const evEnd = ev.endDate || ev.startDate;
         return ev.startDate <= dateStr && evEnd >= dateStr;
       });
 
-      document.getElementById('day-list-modal-title').textContent =
-        `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${DAY_NAMES[d.getDay()]}) 전체 일정 (${dayEvents.length}건)`;
-
+      document.getElementById('day-list-modal-title').textContent = `${formatDateWithDay(dateStr, true)} 일정 (${dayEvents.length}건)`;
       const body = document.getElementById('day-list-modal-body');
+
       if (dayEvents.length === 0) {
-        body.innerHTML = `<div class="text-center py-10 text-sm text-slate-400 font-semibold">이 날짜에 등록된 일정이 없습니다.</div>`;
+        body.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">이 날짜에 등록된 일정이 없습니다.</div>`;
       } else {
         body.innerHTML = dayEvents.map(ev => {
           const color = getCategoryColor(ev.category);
           const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
-          const durationBadge = getDurationBadgeHtml(ev);
-          const capBadge = getCapacityBadgeHtml(ev, true);
-          const urgent = isUrgentClosingSoon(ev);
-          const isNew = isNewSchedule(ev);
-          const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
           return `
-            <div data-event-id="${ev.id}" class="day-modal-item relative bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+            <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-2xl border border-slate-200 hover:border-sky-400 p-3.5 flex items-start gap-3 cursor-pointer transition shadow-2xs">
               ${renderHeartBtnHtml(ev.id, 'card')}
               ${ev.imageUrl
-                ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
-                : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+                ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100" />`
+                : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-xs font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
               }
-              <div class="min-w-0 flex-1 pr-8">
-                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                  ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
-                  ${capBadge}
+              <div class="min-w-0 flex-1 pr-8 space-y-1.5">
+                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
+                <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-mono font-extrabold text-sky-800">
+                  <span>📅 ${dateLabel}</span>
+                  ${getDurationBadgeHtml(ev)}
                 </div>
-                <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
-                    ${durationBadge}
-                  </div>
-                  <button data-host="${escapeHtml(ev.host)}" class="day-modal-host text-xs font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-0.5">
+                  ${getCapacityBadgeHtml(ev, true)}
+                  <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
                 </div>
               </div>
             </div>
           `;
         }).join('');
-
-        body.querySelectorAll('.fav-toggle-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleFavorite(btn.dataset.favId);
-            openDayListModal(dateStr);
-          });
-        });
-
-        body.querySelectorAll('.day-modal-host').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            document.getElementById('day-list-modal').classList.add('hidden');
-            openHostModal(btn.dataset.host);
-          });
-        });
-
-        body.querySelectorAll('.day-modal-item').forEach(el => {
-          el.addEventListener('click', () => {
-            document.getElementById('day-list-modal').classList.add('hidden');
-            const ev = state.schedules.find(s => s.id === el.dataset.eventId);
-            if (ev) openDetailModal(ev);
-          });
-        });
+        attachCardListeners(body, false);
       }
 
       document.getElementById('day-list-modal').classList.remove('hidden');
     }
 
     function renderFavoritesModalList() {
-      const favEvents = getPublicSchedules()
+      const favList = getPublicSchedules()
         .filter(ev => isFavorite(ev.id))
         .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
-      const titleEl = document.getElementById('favorites-modal-title');
-      if (titleEl) {
-        titleEl.innerHTML = `<span>❤️ 내 관심일정 모아보기</span> <span class="text-sm font-mono bg-white/20 px-2.5 py-0.5 rounded-full">${favEvents.length}건</span>`;
-      }
-
-      const list = document.getElementById('favorites-modal-list');
-      if (!list) return;
-
-      if (favEvents.length === 0) {
-        list.innerHTML = `
-          <div class="text-center py-14 space-y-2">
-            <div class="text-4xl">🤍</div>
-            <div class="text-base font-extrabold text-slate-700">아직 찜한 관심일정이 없습니다.</div>
-            <p class="text-xs text-slate-500">관심 있는 여행이나 모임 우측 상단의 하트(🤍)를 눌러 모아보세요!</p>
+      const container = document.getElementById('favorites-modal-list');
+      if (favList.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 space-y-2">
+            <div class="text-3xl">🤍</div>
+            <p class="text-sm font-extrabold text-slate-700">아직 찜한 관심일정이 없습니다.</p>
+            <p class="text-xs text-slate-400">마음에 드는 일정 우측 상단의 하트(🤍) 버튼을 눌러 추가해 보세요!</p>
           </div>
         `;
         return;
       }
 
-      list.innerHTML = favEvents.map(ev => {
+      container.innerHTML = favList.map(ev => {
         const color = getCategoryColor(ev.category);
         const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
-        const durationBadge = getDurationBadgeHtml(ev);
-        const capBadge = getCapacityBadgeHtml(ev, true);
-        const urgent = isUrgentClosingSoon(ev);
-        const isNew = isNewSchedule(ev);
-        const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-rose-200/80';
         return `
-          <div data-event-id="${ev.id}" class="fav-modal-item relative bg-white rounded-2xl border ${cardBorder} hover:border-rose-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+          <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-2xl border border-rose-200/80 hover:border-rose-400 p-3.5 flex items-start gap-3 cursor-pointer transition shadow-2xs">
             ${renderHeartBtnHtml(ev.id, 'card')}
             ${ev.imageUrl
-              ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />`
-              : `<div class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+              ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100" />`
+              : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-xs font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
             }
-            <div class="min-w-0 flex-1 pr-8">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
-                ${capBadge}
+            <div class="min-w-0 flex-1 pr-8 space-y-1.5">
+              ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
+              <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-mono font-extrabold text-sky-800">
+                <span>📅 ${dateLabel}</span>
+                ${getDurationBadgeHtml(ev)}
               </div>
-              <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
-                  ${durationBadge}
-                </div>
-                <button data-host="${escapeHtml(ev.host)}" class="fav-modal-host text-xs font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
+              <div class="flex items-center justify-between text-xs text-slate-500 pt-0.5">
+                ${getCapacityBadgeHtml(ev, true)}
+                <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
               </div>
             </div>
           </div>
         `;
       }).join('');
-
-      list.querySelectorAll('.fav-toggle-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleFavorite(btn.dataset.favId);
-        });
-      });
-
-      list.querySelectorAll('.fav-modal-host').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          document.getElementById('favorites-modal').classList.add('hidden');
-          openHostModal(btn.dataset.host);
-        });
-      });
-
-      list.querySelectorAll('.fav-modal-item').forEach(el => {
-        el.addEventListener('click', () => {
-          document.getElementById('favorites-modal').classList.add('hidden');
-          const ev = state.schedules.find(s => s.id === el.dataset.eventId);
-          if (ev) openDetailModal(ev);
-        });
-      });
+      attachCardListeners(container, false);
     }
 
     function openFavoritesModal() {
+      hideHoverPopover();
       renderFavoritesModalList();
       document.getElementById('favorites-modal').classList.remove('hidden');
     }
 
     // =========================================================================
-    // 8. ADMIN PANEL LIST RENDERING & FORM HELPERS
+    // 8. ADMIN MODE (LISTS, EDIT FORM, STATISTICS)
     // =========================================================================
     function renderAdminLists() {
-      const schedListEl = document.getElementById('admin-schedule-list');
-      const schedCountEl = document.getElementById('admin-schedule-count');
-      const catListEl = document.getElementById('admin-category-list');
-
-      const toggleInput = document.getElementById('toggle-show-cancelled');
+      const toggleEl = document.getElementById('toggle-show-cancelled');
       const toggleLabel = document.getElementById('toggle-show-cancelled-label');
-      if (toggleInput && toggleLabel) {
-        toggleInput.checked = Boolean(state.settings.showCancelledOnPublic);
-        toggleLabel.textContent = state.settings.showCancelledOnPublic ? '메인 화면에 표시 중' : '메인 화면에 숨김';
-        toggleLabel.className = `text-xs font-extrabold ${state.settings.showCancelledOnPublic ? 'text-sky-700' : 'text-slate-600'}`;
+      if (toggleEl && toggleLabel) {
+        toggleEl.checked = !!state.settings.showCancelledOnPublic;
+        toggleLabel.textContent = state.settings.showCancelledOnPublic ? '메인 화면에 표시' : '메인 화면에 숨김';
       }
 
-      if (!schedListEl || !catListEl) return;
+      const sorted = [...state.schedules].sort((a, b) => a.startDate.localeCompare(b.startDate));
+      const countEl = document.getElementById('admin-schedule-count');
+      if (countEl) countEl.textContent = String(sorted.length);
 
-      const sortedSchedules = [...state.schedules].sort((a, b) => a.startDate.localeCompare(b.startDate));
-      if (schedCountEl) schedCountEl.textContent = String(sortedSchedules.length);
-
-      if (sortedSchedules.length === 0) {
-        schedListEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">등록된 일정이 없습니다.</div>`;
-      } else {
-        schedListEl.innerHTML = sortedSchedules.map(ev => {
-          const color = getCategoryColor(ev.category);
-          const dateText = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
-          const durText = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
-          const capText = formatCapacity(ev.capacity);
-
+      const listEl = document.getElementById('admin-schedule-list');
+      if (listEl) {
+        listEl.innerHTML = sorted.map(ev => {
+          const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
           return `
             <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${ev.imageUrl
-                  ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-100" />`
-                  : `<span class="w-3 h-10 rounded-full shrink-0" style="background-color:${color}"></span>`
-                }
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                    ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: false, showPinned: true })}
-                    <span class="text-xs font-mono font-bold text-sky-800">${dateText}</span>
-                    ${durText ? `<span class="ui-badge-sm bg-amber-100 text-amber-900">${durText}</span>` : ''}
-                  </div>
-                  <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(ev.title)}</div>
-                  <div class="text-[11px] text-slate-500">주최: ${escapeHtml(ev.host)} · 모집인원: <strong class="text-indigo-700">${escapeHtml(capText)}</strong></div>
+              <div class="min-w-0 flex-1 space-y-1">
+                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: false, showPinned: true })}
+                <div class="text-sm font-extrabold ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHtml(ev.title)}</div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono">
+                  <span>📅 ${dateLabel}</span>
+                  ${getDurationBadgeHtml(ev)}
+                  <span>👤 ${escapeHtml(ev.host)}</span>
+                  <span>👥 ${escapeHtml(formatCapacity(ev.capacity))}</span>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                <button type="button" data-edit-id="${ev.id}" class="admin-edit-sched px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">수정</button>
-                <button type="button" data-del-id="${ev.id}" data-del-title="${escapeHtml(ev.title)}" class="admin-del-sched px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-id="${ev.id}" class="admin-edit-btn px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">수정</button>
+                <button type="button" data-del-id="${ev.id}" class="admin-del-btn px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
               </div>
             </div>
           `;
         }).join('');
 
-        schedListEl.querySelectorAll('.admin-edit-sched').forEach(btn => {
+        listEl.querySelectorAll('.admin-edit-btn').forEach(btn => {
           btn.addEventListener('click', () => populateScheduleFormForEdit(btn.dataset.editId));
         });
-        schedListEl.querySelectorAll('.admin-del-sched').forEach(btn => {
+        listEl.querySelectorAll('.admin-del-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            openConfirm('일정 삭제', `'${btn.dataset.delTitle}' 일정을 삭제하시겠습니까?`, async () => {
-              await deleteScheduleFromDB(btn.dataset.delId);
-              showToast('일정이 삭제되었습니다.');
+            const ev = state.schedules.find(s => s.id === btn.dataset.delId);
+            if (!ev) return;
+            openConfirm('일정 삭제', `"${ev.title}" 일정을 삭제하시겠습니까?`, async () => {
+              await deleteScheduleFromDB(ev.id);
+              showToast('일정이 삭제되었습니다.', 'warn');
             });
           });
         });
       }
 
-      catListEl.innerHTML = state.categories.map(cat => {
-        const count = state.schedules.filter(s => s.category === cat.name).length;
-        return `
+      const catListEl = document.getElementById('admin-category-list');
+      if (catListEl) {
+        catListEl.innerHTML = state.categories.map(cat => `
           <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background-color:${cat.color}"></span>
-              <span class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(cat.name)}</span>
-              <span class="text-xs font-mono text-slate-400">(${count})</span>
+            <div class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-lg shrink-0" style="background-color:${cat.color}"></span>
+              <span class="text-sm font-extrabold text-slate-800">${escapeHtml(cat.name)}</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-cat-edit="${cat.id}" class="admin-edit-cat px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">수정</button>
-              <button type="button" data-cat-del="${cat.id}" data-cat-name="${escapeHtml(cat.name)}" class="admin-del-cat px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      catListEl.querySelectorAll('.admin-edit-cat').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cat = state.categories.find(c => c.id === btn.dataset.catEdit);
-          if (!cat) return;
-          document.getElementById('edit-cat-id').value = cat.id;
-          document.getElementById('cat-name-input').value = cat.name;
-          document.getElementById('cat-color-input').value = cat.color;
-          document.getElementById('cat-submit-btn').textContent = '수정 저장';
-          document.getElementById('cat-cancel-btn').classList.remove('hidden');
-        });
-      });
-
-      catListEl.querySelectorAll('.admin-del-cat').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openConfirm('카테고리 삭제', `'${btn.dataset.catName}' 종류를 삭제하시겠습니까?`, async () => {
-            await deleteCategoryFromDB(btn.dataset.catDel);
-            showToast('카테고리가 삭제되었습니다.');
-          });
-        });
-      });
-    }
-
-    function renderAdminStats() {
-      const yearSelect = document.getElementById('stats-year-select');
-      const rangeYearSelect = document.getElementById('stats-range-year');
-      const startMonthSelect = document.getElementById('stats-start-month');
-      const endMonthSelect = document.getElementById('stats-end-month');
-      const startDateInput = document.getElementById('stats-start-date');
-      const endDateInput = document.getElementById('stats-end-date');
-
-      const kpiGrid = document.getElementById('stats-kpi-grid');
-      const catBars = document.getElementById('stats-category-bars');
-      const hostTbody = document.getElementById('stats-host-tbody');
-      const hostCountEl = document.getElementById('stats-host-count');
-      const excludedBadge = document.getElementById('stats-excluded-cancelled-badge');
-      const modeIndicator = document.getElementById('stats-mode-indicator');
-      const periodSubtitle = document.getElementById('stats-period-subtitle');
-
-      if (!yearSelect || !kpiGrid || !catBars || !hostTbody) return;
-
-      const yearsSet = new Set();
-      state.schedules.forEach(ev => {
-        if (ev.startDate && ev.startDate.length >= 4) {
-          yearsSet.add(ev.startDate.slice(0, 4));
-        }
-      });
-      if (yearsSet.size === 0) yearsSet.add(String(now.getFullYear()));
-      const sortedYears = Array.from(yearsSet).sort();
-
-      if (state.statsYear !== 'ALL' && !yearsSet.has(state.statsYear)) {
-        state.statsYear = 'ALL';
-      }
-      if (!yearsSet.has(state.statsRangeYear)) {
-        state.statsRangeYear = sortedYears[0];
-      }
-
-      yearSelect.innerHTML = `<option value="ALL" ${state.statsYear === 'ALL' ? 'selected' : ''}>전체 연도 누적</option>` +
-        sortedYears.map(y => `<option value="${y}" ${state.statsYear === y ? 'selected' : ''}>${y}년</option>`).join('');
-
-      if (rangeYearSelect) {
-        rangeYearSelect.innerHTML = sortedYears.map(y =>
-          `<option value="${y}" ${state.statsRangeYear === y ? 'selected' : ''}>${y}년</option>`
-        ).join('');
-      }
-      if (startMonthSelect) startMonthSelect.value = String(state.statsStartMonth);
-      if (endMonthSelect) endMonthSelect.value = String(state.statsEndMonth);
-      if (startDateInput) startDateInput.value = state.statsStartDate;
-      if (endDateInput) endDateInput.value = state.statsEndDate;
-
-      document.querySelectorAll('.stats-period-btn').forEach(btn => {
-        const active = btn.dataset.periodType === state.statsPeriodType;
-        btn.className = `stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-          active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-        }`;
-      });
-      ['year', 'monthRange', 'custom'].forEach(pType => {
-        const panel = document.getElementById(`stats-panel-${pType}`);
-        if (panel) panel.classList.toggle('hidden', pType !== state.statsPeriodType);
-      });
-
-      document.querySelectorAll('.stats-mode-btn').forEach(btn => {
-        const active = btn.dataset.statsMode === state.statsMode;
-        btn.className = `stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-          active ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-        }`;
-      });
-
-      let periodFiltered = [];
-      let periodLabel = '전체 연도';
-
-      if (state.statsPeriodType === 'year') {
-        periodFiltered = state.statsYear === 'ALL'
-          ? state.schedules
-          : state.schedules.filter(ev => ev.startDate && ev.startDate.startsWith(state.statsYear));
-        periodLabel = state.statsYear === 'ALL' ? '전체 연도' : `${state.statsYear}년`;
-      } else if (state.statsPeriodType === 'monthRange') {
-        const y = state.statsRangeYear;
-        const m1 = Math.min(Number(state.statsStartMonth), Number(state.statsEndMonth));
-        const m2 = Math.max(Number(state.statsStartMonth), Number(state.statsEndMonth));
-        const startYM = `${y}-${String(m1).padStart(2, '0')}`;
-        const endYM = `${y}-${String(m2).padStart(2, '0')}`;
-        periodFiltered = state.schedules.filter(ev => {
-          if (!ev.startDate || ev.startDate.length < 7) return false;
-          const evYM = ev.startDate.slice(0, 7);
-          return evYM >= startYM && evYM <= endYM;
-        });
-        periodLabel = m1 === m2 ? `${y}년 ${m1}월` : `${y}년 ${m1}~${m2}월`;
-      } else {
-        const d1 = state.statsStartDate;
-        const d2 = state.statsEndDate;
-        if (d1 && d2) {
-          const minD = d1 <= d2 ? d1 : d2;
-          const maxD = d1 <= d2 ? d2 : d1;
-          periodFiltered = state.schedules.filter(ev => ev.startDate && ev.startDate >= minD && ev.startDate <= maxD);
-          periodLabel = `${minD} ~ ${maxD}`;
-        } else {
-          periodFiltered = state.schedules;
-          periodLabel = '기간 미지정 (전체)';
-        }
-      }
-
-      if (modeIndicator) {
-        modeIndicator.textContent = `${periodLabel} · ${state.statsMode === 'include' ? '미식여행 포함' : '미식여행 제외'}`;
-      }
-      if (periodSubtitle) {
-        periodSubtitle.textContent = `조회 기간: ${periodLabel} (${state.statsMode === 'include' ? '미식여행 포함' : '미식여행 제외'})`;
-      }
-
-      const cancelledCount = periodFiltered.filter(ev => ev.status === '취소').length;
-      if (excludedBadge) {
-        excludedBadge.textContent = `취소 제외: ${cancelledCount}건`;
-      }
-
-      const validAll = periodFiltered.filter(ev => ev.status !== '취소');
-      const dataset = state.statsMode === 'exclude'
-        ? validAll.filter(ev => (ev.host || '').trim() !== '미식여행')
-        : validAll;
-
-      const totalValid = dataset.length;
-      const travelCats = ['국내여행', '해외여행', '당일여행'];
-      const travelCount = dataset.filter(ev => travelCats.includes(ev.category)).length;
-      const domesticCount = dataset.filter(ev => ev.category === '국내여행').length;
-      const overseasCount = dataset.filter(ev => ev.category === '해외여행').length;
-      const meetingCount = dataset.filter(ev => ev.category === '모임').length;
-      const otherCount = totalValid - travelCount - meetingCount;
-
-      kpiGrid.innerHTML = `
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-xs">
-          <div class="text-[11px] font-bold text-slate-300 truncate">총 유효 일정 (${periodLabel})</div>
-          <div class="text-2xl sm:text-3xl font-mono font-extrabold mt-1">${totalValid}<span class="text-sm font-sans font-bold ml-1">건</span></div>
-          <div class="text-[11px] text-teal-300 mt-1 font-semibold">${state.statsMode === 'include' ? '미식여행 포함' : '미식여행 제외'}</div>
-        </div>
-        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
-          <div class="text-[11px] font-bold text-sky-700">여행 합계 (국내·해외·당일)</div>
-          <div class="text-2xl sm:text-3xl font-mono font-extrabold text-sky-950 mt-1">${travelCount}<span class="text-sm font-sans font-bold ml-1">건</span></div>
-          <div class="text-[11px] text-sky-700 mt-1 font-semibold">국내 ${domesticCount} · 해외 ${overseasCount}</div>
-        </div>
-        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4">
-          <div class="text-[11px] font-bold text-orange-700">일반 모임</div>
-          <div class="text-2xl sm:text-3xl font-mono font-extrabold text-orange-950 mt-1">${meetingCount}<span class="text-sm font-sans font-bold ml-1">건</span></div>
-          <div class="text-[11px] text-orange-700 mt-1 font-semibold">전시/등산/기타 ${otherCount}건</div>
-        </div>
-        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4">
-          <div class="text-[11px] font-bold text-teal-700">참여 주최자 수</div>
-          <div class="text-2xl sm:text-3xl font-mono font-extrabold text-teal-950 mt-1">${new Set(dataset.map(e => (e.host || '미지정').trim())).size}<span class="text-sm font-sans font-bold ml-1">명</span></div>
-          <div class="text-[11px] text-teal-700 mt-1 font-semibold">기간 내 유효 ${validAll.length}건 중</div>
-        </div>
-      `;
-
-      const catCountsMap = new Map();
-      state.categories.forEach(c => catCountsMap.set(c.name, { count: 0, color: c.color }));
-      dataset.forEach(ev => {
-        const name = ev.category || '기타';
-        if (!catCountsMap.has(name)) {
-          catCountsMap.set(name, { count: 0, color: getCategoryColor(name) });
-        }
-        catCountsMap.get(name).count += 1;
-      });
-
-      const catStats = Array.from(catCountsMap.entries())
-        .map(([name, info]) => ({ name, count: info.count, color: info.color }))
-        .sort((a, b) => b.count - a.count);
-
-      catBars.innerHTML = catStats.map(c => {
-        const pct = totalValid > 0 ? Math.round((c.count / totalValid) * 100) : 0;
-        return `
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between text-xs sm:text-sm">
-              <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color:${c.color}"></span>
-                ${escapeHtml(c.name)}
-              </span>
-              <span class="font-mono font-extrabold text-slate-900">${c.count}건 <span class="text-[11px] text-slate-400 font-semibold">(${pct}%)</span></span>
-            </div>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background-color:${c.color}"></div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-cat-edit="${cat.id}" class="cat-edit-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">수정</button>
+              <button type="button" data-cat-del="${cat.id}" class="cat-del-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">삭제</button>
             </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
 
-      const hostMap = new Map();
-      dataset.forEach(ev => {
-        const hostName = (ev.host || '미지정').trim();
-        if (!hostMap.has(hostName)) {
-          hostMap.set(hostName, {
-            host: hostName,
-            total: 0,
-            domestic: 0,
-            overseas: 0,
-            daytrip: 0,
-            meeting: 0,
-            other: 0
-          });
-        }
-        const rec = hostMap.get(hostName);
-        rec.total += 1;
-        if (ev.category === '국내여행') rec.domestic += 1;
-        else if (ev.category === '해외여행') rec.overseas += 1;
-        else if (ev.category === '당일여행') rec.daytrip += 1;
-        else if (ev.category === '모임') rec.meeting += 1;
-        else rec.other += 1;
-      });
-
-      const hostRanking = Array.from(hostMap.values()).sort((a, b) => {
-        if (b.total !== a.total) return b.total - a.total;
-        if ((b.domestic + b.overseas) !== (a.domestic + a.overseas)) return (b.domestic + b.overseas) - (a.domestic + a.overseas);
-        return a.host.localeCompare(b.host, 'ko');
-      });
-
-      if (hostCountEl) hostCountEl.textContent = `${hostRanking.length}명`;
-
-      if (hostRanking.length === 0) {
-        hostTbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">해당 기간에 집계된 일정이 없습니다.</td></tr>`;
-      } else {
-        hostTbody.innerHTML = hostRanking.map((r, idx) => {
-          const rank = idx + 1;
-          const rankBadge = rank === 1 ? '🥇 1위' : rank === 2 ? '🥈 2위' : rank === 3 ? '🥉 3위' : `${rank}위`;
-          return `
-            <tr class="hover:bg-sky-50/50 transition">
-              <td class="py-2.5 px-3 text-center font-mono font-extrabold ${rank <= 3 ? 'text-amber-600' : 'text-slate-500'} whitespace-nowrap">${rankBadge}</td>
-              <td class="py-2.5 px-3 font-extrabold text-slate-900">
-                <button type="button" data-stats-host="${escapeHtml(r.host)}" class="stats-host-btn hover:text-sky-700 hover:underline text-left">${escapeHtml(r.host)}</button>
-              </td>
-              <td class="py-2.5 px-3 text-center font-mono font-extrabold text-slate-900 bg-slate-50/80">${r.total}</td>
-              <td class="py-2.5 px-3 text-center font-mono font-bold ${r.domestic > 0 ? 'text-sky-700' : 'text-slate-300'}">${r.domestic}</td>
-              <td class="py-2.5 px-3 text-center font-mono font-bold ${r.overseas > 0 ? 'text-teal-700' : 'text-slate-300'}">${r.overseas}</td>
-              <td class="py-2.5 px-3 text-center font-mono font-bold ${r.daytrip > 0 ? 'text-cyan-700' : 'text-slate-300'}">${r.daytrip}</td>
-              <td class="py-2.5 px-3 text-center font-mono font-bold ${r.meeting > 0 ? 'text-orange-700' : 'text-slate-300'}">${r.meeting}</td>
-              <td class="py-2.5 px-3 text-center font-mono font-bold ${r.other > 0 ? 'text-slate-700' : 'text-slate-300'}">${r.other}</td>
-            </tr>
-          `;
-        }).join('');
-
-        hostTbody.querySelectorAll('.stats-host-btn').forEach(btn => {
+        catListEl.querySelectorAll('.cat-edit-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            document.getElementById('admin-modal').classList.add('hidden');
-            openHostModal(btn.dataset.statsHost);
+            const cat = state.categories.find(c => c.id === btn.dataset.catEdit);
+            if (!cat) return;
+            document.getElementById('edit-cat-id').value = cat.id;
+            document.getElementById('cat-name-input').value = cat.name;
+            document.getElementById('cat-color-input').value = cat.color;
+            document.getElementById('cat-submit-btn').textContent = '수정';
+            document.getElementById('cat-cancel-btn').classList.remove('hidden');
           });
         });
+        catListEl.querySelectorAll('.cat-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cat = state.categories.find(c => c.id === btn.dataset.catDel);
+            if (!cat) return;
+            if (state.categories.length <= 1) {
+              showToast('최소 1개의 카테고리는 유지되어야 합니다.', 'warn');
+              return;
+            }
+            openConfirm('카테고리 삭제', `"${cat.name}" 종류를 삭제하시겠습니까?`, async () => {
+              await deleteCategoryFromDB(cat.id);
+              showToast('카테고리가 삭제되었습니다.', 'warn');
+            });
+          });
+        });
+      }
+
+      const backupSelect = document.getElementById('backup-year-select');
+      if (backupSelect) {
+        const years = Array.from(new Set(state.schedules.map(s => s.startDate.slice(0, 4)))).sort();
+        const prev = backupSelect.value;
+        backupSelect.innerHTML = `<option value="ALL">전체 연도 백업</option>` +
+          years.map(y => `<option value="${y}">${y}년만 백업</option>`).join('');
+        if (prev && (prev === 'ALL' || years.includes(prev))) backupSelect.value = prev;
       }
     }
 
@@ -3130,32 +2917,27 @@
       document.getElementById('f-host').value = ev.host || '';
       document.getElementById('f-capacity').value = ev.capacity || '';
       document.getElementById('f-status').value = ev.status || '모집중';
-      document.getElementById('f-category').value = ev.category || (state.categories[0]?.name || '기타');
-      document.getElementById('f-tbd').checked = Boolean(ev.isTBD);
-      document.getElementById('f-pinned').checked = Boolean(ev.isPinned);
+      document.getElementById('f-category').value = ev.category || (state.categories[0]?.name || '모임');
       document.getElementById('f-start-date').value = ev.startDate || todayStr;
       document.getElementById('f-start-time').value = ev.startTime || '09:00';
       document.getElementById('f-end-date').value = ev.endDate || ev.startDate || todayStr;
       document.getElementById('f-end-time').value = ev.endTime || '18:00';
+      document.getElementById('f-tbd').checked = !!ev.isTBD;
+      document.getElementById('f-pinned').checked = !!ev.isPinned;
       document.getElementById('f-notes').value = ev.notes || '';
-      document.getElementById('f-image-file').value = '';
-      updateFormDurationPreview();
 
       state.uploadedImageBase64 = '';
+      document.getElementById('f-image-file').value = '';
+      document.getElementById('f-image-url').value = ev.imageUrl && !ev.imageUrl.startsWith('data:') ? ev.imageUrl : '';
       if (ev.imageUrl) {
-        if (ev.imageUrl.startsWith('data:')) {
-          state.uploadedImageBase64 = ev.imageUrl;
-          document.getElementById('f-image-url').value = '';
-        } else {
-          document.getElementById('f-image-url').value = ev.imageUrl;
-        }
+        if (ev.imageUrl.startsWith('data:')) state.uploadedImageBase64 = ev.imageUrl;
         document.getElementById('f-image-preview').src = ev.imageUrl;
         document.getElementById('f-image-preview-wrap').classList.remove('hidden');
       } else {
-        document.getElementById('f-image-url').value = '';
         document.getElementById('f-image-preview-wrap').classList.add('hidden');
       }
 
+      updateFormDurationPreview();
       document.getElementById('schedule-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -3164,27 +2946,232 @@
       document.getElementById('edit-schedule-id').value = '';
       document.getElementById('schedule-form-heading').textContent = '✨ 신규 일정 등록';
       document.getElementById('schedule-form-reset').classList.add('hidden');
-      document.getElementById('f-start-date').value = todayStr;
-      document.getElementById('f-end-date').value = todayStr;
       document.getElementById('f-start-time').value = '09:00';
       document.getElementById('f-end-time').value = '18:00';
-      document.getElementById('f-capacity').value = '';
       state.uploadedImageBase64 = '';
       document.getElementById('f-image-preview-wrap').classList.add('hidden');
       updateFormDurationPreview();
     }
 
+    function getStatsPeriodMatches(list) {
+      if (state.statsPeriodType === 'year') {
+        if (state.statsYear === 'ALL') {
+          return { matched: list, label: '전체 연도 누적 기준' };
+        }
+        return {
+          matched: list.filter(ev => ev.startDate.startsWith(state.statsYear)),
+          label: `${state.statsYear}년 기준`
+        };
+      }
+
+      if (state.statsPeriodType === 'monthRange') {
+        const y = Number(state.statsRangeYear);
+        const sm = Math.min(Number(state.statsStartMonth), Number(state.statsEndMonth));
+        const em = Math.max(Number(state.statsStartMonth), Number(state.statsEndMonth));
+        const rangeStart = `${y}-${String(sm).padStart(2, '0')}-01`;
+        const lastDay = new Date(y, em, 0).getDate();
+        const rangeEnd = `${y}-${String(em).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        const label = sm === em ? `${y}년 ${sm}월 기준` : `${y}년 ${sm}월 ~ ${em}월 기준`;
+        return {
+          matched: list.filter(ev => ev.startDate >= rangeStart && ev.startDate <= rangeEnd),
+          label
+        };
+      }
+
+      const s = state.statsStartDate || '2026-01-01';
+      const e = state.statsEndDate || '2028-12-31';
+      const [minD, maxD] = s <= e ? [s, e] : [e, s];
+      return {
+        matched: list.filter(ev => ev.startDate >= minD && ev.startDate <= maxD),
+        label: `${minD} ~ ${maxD} 기준`
+      };
+    }
+
+    function renderAdminStats() {
+      const years = Array.from(new Set(state.schedules.map(s => s.startDate.slice(0, 4)))).sort();
+      if (years.length === 0) years.push(String(now.getFullYear()));
+
+      const yearSel = document.getElementById('stats-year-select');
+      if (yearSel) {
+        yearSel.innerHTML = `<option value="ALL">전체 연도 누적</option>` +
+          years.map(y => `<option value="${y}">${y}년</option>`).join('');
+        if (state.statsYear !== 'ALL' && !years.includes(state.statsYear)) state.statsYear = 'ALL';
+        yearSel.value = state.statsYear;
+      }
+
+      const rangeYearSel = document.getElementById('stats-range-year');
+      if (rangeYearSel) {
+        rangeYearSel.innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join('');
+        if (!years.includes(state.statsRangeYear)) state.statsRangeYear = years[0];
+        rangeYearSel.value = state.statsRangeYear;
+      }
+
+      const startMonthEl = document.getElementById('stats-start-month');
+      const endMonthEl = document.getElementById('stats-end-month');
+      if (startMonthEl) startMonthEl.value = String(state.statsStartMonth);
+      if (endMonthEl) endMonthEl.value = String(state.statsEndMonth);
+
+      const startDateEl = document.getElementById('stats-start-date');
+      const endDateEl = document.getElementById('stats-end-date');
+      if (startDateEl && !startDateEl.value) startDateEl.value = state.statsStartDate;
+      if (endDateEl && !endDateEl.value) endDateEl.value = state.statsEndDate;
+
+      document.querySelectorAll('.stats-period-btn').forEach(btn => {
+        const active = btn.dataset.periodType === state.statsPeriodType;
+        btn.className = `stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+          active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+      document.getElementById('stats-panel-year')?.classList.toggle('hidden', state.statsPeriodType !== 'year');
+      document.getElementById('stats-panel-monthRange')?.classList.toggle('hidden', state.statsPeriodType !== 'monthRange');
+      document.getElementById('stats-panel-custom')?.classList.toggle('hidden', state.statsPeriodType !== 'custom');
+
+      document.querySelectorAll('.stats-mode-btn').forEach(btn => {
+        const active = btn.dataset.statsMode === state.statsMode;
+        btn.className = `stats-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${
+          active ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      const { matched: periodAll, label: periodLabel } = getStatsPeriodMatches(state.schedules);
+      const cancelledInPeriod = periodAll.filter(ev => ev.status === '취소').length;
+      const validInPeriod = periodAll.filter(ev => ev.status !== '취소');
+      const targetEvents = state.statsMode === 'exclude'
+        ? validInPeriod.filter(ev => ev.host !== '미식여행')
+        : validInPeriod;
+
+      const badgeCancel = document.getElementById('stats-excluded-cancelled-badge');
+      if (badgeCancel) badgeCancel.textContent = `취소 제외: ${cancelledInPeriod}건`;
+
+      const modeIndicator = document.getElementById('stats-mode-indicator');
+      if (modeIndicator) {
+        modeIndicator.textContent = state.statsMode === 'exclude' ? '미식여행 제외 기준' : '미식여행 포함 기준';
+      }
+
+      const subtitle = document.getElementById('stats-period-subtitle');
+      if (subtitle) subtitle.textContent = periodLabel;
+
+      const totalCount = targetEvents.length;
+      const domesticCnt = targetEvents.filter(e => e.category === '국내여행').length;
+      const overseasCnt = targetEvents.filter(e => e.category === '해외여행').length;
+      const meetingCnt = targetEvents.filter(e => e.category === '모임').length;
+
+      const kpiGrid = document.getElementById('stats-kpi-grid');
+      if (kpiGrid) {
+        kpiGrid.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-slate-400">총 진행/예정 일정</div>
+            <div class="text-2xl font-extrabold font-mono text-slate-900 mt-1">${totalCount}건</div>
+          </div>
+          <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-sky-700">국내여행</div>
+            <div class="text-2xl font-extrabold font-mono text-sky-900 mt-1">${domesticCnt}건</div>
+          </div>
+          <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-teal-700">해외여행</div>
+            <div class="text-2xl font-extrabold font-mono text-teal-900 mt-1">${overseasCnt}건</div>
+          </div>
+          <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-orange-700">일반 모임</div>
+            <div class="text-2xl font-extrabold font-mono text-orange-900 mt-1">${meetingCnt}건</div>
+          </div>
+        `;
+      }
+
+      const catBars = document.getElementById('stats-category-bars');
+      if (catBars) {
+        const catCounts = new Map();
+        state.categories.forEach(c => catCounts.set(c.name, 0));
+        targetEvents.forEach(ev => {
+          catCounts.set(ev.category, (catCounts.get(ev.category) || 0) + 1);
+        });
+        const sortedCats = Array.from(catCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+        catBars.innerHTML = sortedCats.map(([catName, cnt]) => {
+          const pct = totalCount > 0 ? Math.round((cnt / totalCount) * 100) : 0;
+          const color = getCategoryColor(catName);
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-700 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color:${color}"></span>
+                  ${escapeHtml(catName)}
+                </span>
+                <span class="font-mono text-slate-900">${cnt}건 <span class="text-slate-400">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%; background-color:${color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const hostMap = new Map();
+      targetEvents.forEach(ev => {
+        const h = ev.host || '미지정';
+        if (!hostMap.has(h)) {
+          hostMap.set(h, { host: h, total: 0, domestic: 0, overseas: 0, daytrip: 0, meeting: 0, etc: 0 });
+        }
+        const row = hostMap.get(h);
+        row.total++;
+        if (ev.category === '국내여행') row.domestic++;
+        else if (ev.category === '해외여행') row.overseas++;
+        else if (ev.category === '당일여행') row.daytrip++;
+        else if (ev.category === '모임') row.meeting++;
+        else row.etc++;
+      });
+
+      const hostRanking = Array.from(hostMap.values()).sort((a, b) => b.total - a.total || a.host.localeCompare(b.host));
+      const hostCountEl = document.getElementById('stats-host-count');
+      if (hostCountEl) hostCountEl.textContent = `${hostRanking.length}명`;
+
+      const tbody = document.getElementById('stats-host-tbody');
+      if (tbody) {
+        if (hostRanking.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">선택한 기간에 해당하는 통계 데이터가 없습니다.</td></tr>`;
+        } else {
+          tbody.innerHTML = hostRanking.map((r, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+            return `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-2.5 px-3 text-center font-extrabold font-mono">${medal}</td>
+                <td class="py-2.5 px-3 font-extrabold text-sky-700">
+                  <button type="button" data-host="${escapeHtml(r.host)}" class="stats-host-btn hover:underline cursor-pointer">${escapeHtml(r.host)}</button>
+                </td>
+                <td class="py-2.5 px-3 text-center font-extrabold font-mono text-slate-900">${r.total}</td>
+                <td class="py-2.5 px-3 text-center font-mono text-sky-700">${r.domestic || '-'}</td>
+                <td class="py-2.5 px-3 text-center font-mono text-teal-700">${r.overseas || '-'}</td>
+                <td class="py-2.5 px-3 text-center font-mono text-cyan-700">${r.daytrip || '-'}</td>
+                <td class="py-2.5 px-3 text-center font-mono text-orange-700">${r.meeting || '-'}</td>
+                <td class="py-2.5 px-3 text-center font-mono text-slate-500">${r.etc || '-'}</td>
+              </tr>
+            `;
+          }).join('');
+
+          tbody.querySelectorAll('.stats-host-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.getElementById('admin-modal').classList.add('hidden');
+              openHostModal(btn.dataset.host);
+            });
+          });
+        }
+      }
+    }
+
     // =========================================================================
-    // 9. EVENT LISTENERS & INTERACTIONS
+    // 9. EVENT LISTENERS & INITIALIZATION
     // =========================================================================
     function bindEvents() {
+      // 스크롤 시 열려있는 호버 팝업 자동 닫기
+      window.addEventListener('scroll', hideHoverPopover, { passive: true });
+
       // Search
       const searchInput = document.getElementById('search-input');
       searchInput.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         renderSearchResults();
       });
-
       const clearSearch = () => {
         state.searchQuery = '';
         searchInput.value = '';
@@ -3193,14 +3180,19 @@
       document.getElementById('search-clear-btn').addEventListener('click', clearSearch);
       document.getElementById('search-reset-btn-2').addEventListener('click', clearSearch);
 
-      // View Switcher Tabs (Month / Week / Day)
+      // Favorites Modal
+      document.getElementById('open-favorites-btn').addEventListener('click', openFavoritesModal);
+      document.getElementById('favorites-close-btn').addEventListener('click', () => {
+        document.getElementById('favorites-modal').classList.add('hidden');
+      });
+
+      // Calendar View Tabs (월간 / 주간 / 일간)
       document.querySelectorAll('.view-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextView = btn.dataset.view;
-          if (state.view === 'month' && (nextView === 'week' || nextView === 'day')) {
-            const t = new Date();
-            if (state.cursorDate.getFullYear() === t.getFullYear() && state.cursorDate.getMonth() === t.getMonth()) {
-              state.cursorDate = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+          if ((nextView === 'week' || nextView === 'day') && state.view === 'month') {
+            if (state.cursorDate.getFullYear() === now.getFullYear() && state.cursorDate.getMonth() === now.getMonth()) {
+              state.cursorDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             }
           }
           state.view = nextView;
@@ -3209,75 +3201,78 @@
       });
 
       // Calendar Navigation
+      document.getElementById('nav-today').addEventListener('click', () => {
+        state.cursorDate = state.view === 'month'
+          ? new Date(now.getFullYear(), now.getMonth(), 1)
+          : new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        renderCalendar();
+      });
+
       document.getElementById('nav-prev').addEventListener('click', () => {
-        const d = state.cursorDate;
-        if (state.view === 'month') state.cursorDate = new Date(d.getFullYear(), d.getMonth() - 1, 1);
-        else if (state.view === 'week') state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7);
-        else state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+        const d = new Date(state.cursorDate);
+        if (state.view === 'month') d.setMonth(d.getMonth() - 1);
+        else if (state.view === 'week') d.setDate(d.getDate() - 7);
+        else d.setDate(d.getDate() - 1);
+        state.cursorDate = d;
         renderCalendar();
       });
 
       document.getElementById('nav-next').addEventListener('click', () => {
-        const d = state.cursorDate;
-        if (state.view === 'month') state.cursorDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-        else if (state.view === 'week') state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
-        else state.cursorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
-        renderCalendar();
-      });
-
-      document.getElementById('nav-today').addEventListener('click', () => {
-        const t = new Date();
-        state.cursorDate = state.view === 'month'
-          ? new Date(t.getFullYear(), t.getMonth(), 1)
-          : new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        const d = new Date(state.cursorDate);
+        if (state.view === 'month') d.setMonth(d.getMonth() + 1);
+        else if (state.view === 'week') d.setDate(d.getDate() + 7);
+        else d.setDate(d.getDate() + 1);
+        state.cursorDate = d;
         renderCalendar();
       });
 
       document.getElementById('jump-year').addEventListener('change', (e) => {
-        const y = Number(e.target.value);
-        state.cursorDate = new Date(y, state.cursorDate.getMonth(), 1);
+        state.cursorDate = new Date(Number(e.target.value), state.cursorDate.getMonth(), 1);
         renderCalendar();
       });
-
       document.getElementById('jump-month').addEventListener('change', (e) => {
-        const m = Number(e.target.value);
-        state.cursorDate = new Date(state.cursorDate.getFullYear(), m, 1);
+        state.cursorDate = new Date(state.cursorDate.getFullYear(), Number(e.target.value), 1);
         renderCalendar();
       });
 
-      // Modal Close Handlers (Buttons & Backdrop)
-      const bindModalClose = (modalId, btnId) => {
-        const modal = document.getElementById(modalId);
-        const btn = document.getElementById(btnId);
-        if (btn) btn.addEventListener('click', () => modal.classList.add('hidden'));
-        if (modal) {
-          modal.addEventListener('click', (e) => {
-            if (e.target === modal) modal.classList.add('hidden');
-          });
-        }
-      };
-      bindModalClose('detail-modal', 'detail-close-btn');
-      bindModalClose('host-modal', 'host-close-btn');
-      bindModalClose('day-list-modal', 'day-list-close-btn');
-      bindModalClose('favorites-modal', 'favorites-close-btn');
-      bindModalClose('pin-modal', 'pin-close-btn');
-      bindModalClose('admin-modal', 'admin-close-btn');
+      // Detail Modal Actions
+      document.getElementById('detail-close-btn').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+      });
+      document.getElementById('detail-host-btn').addEventListener('click', (e) => {
+        openHostModal(e.currentTarget.dataset.host);
+      });
+      document.getElementById('detail-fav-btn').addEventListener('click', () => {
+        if (state.activeDetailId) toggleFavorite(state.activeDetailId);
+      });
 
-      // Open Favorites Modal
-      document.getElementById('open-favorites-btn').addEventListener('click', openFavoritesModal);
+      // Host & Day-List Modals Close
+      document.getElementById('host-close-btn').addEventListener('click', () => {
+        document.getElementById('host-modal').classList.add('hidden');
+      });
+      document.getElementById('day-list-close-btn').addEventListener('click', () => {
+        document.getElementById('day-list-modal').classList.add('hidden');
+      });
 
-      // Confirm Modal Buttons
+      // Confirm Modal
       document.getElementById('confirm-cancel').addEventListener('click', () => {
         document.getElementById('confirm-modal').classList.add('hidden');
         state.confirmCallback = null;
       });
       document.getElementById('confirm-ok').addEventListener('click', async () => {
+        const cb = state.confirmCallback;
         document.getElementById('confirm-modal').classList.add('hidden');
-        if (typeof state.confirmCallback === 'function') {
-          const cb = state.confirmCallback;
-          state.confirmCallback = null;
-          await cb();
-        }
+        state.confirmCallback = null;
+        if (typeof cb === 'function') await cb();
+      });
+
+      // Backdrop click to close modals
+      ['detail-modal', 'host-modal', 'day-list-modal', 'favorites-modal', 'pin-modal', 'admin-modal', 'confirm-modal'].forEach(modalId => {
+        const el = document.getElementById(modalId);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          if (e.target === el) el.classList.add('hidden');
+        });
       });
 
       // Admin PIN Login
@@ -3287,23 +3282,26 @@
         document.getElementById('pin-modal').classList.remove('hidden');
         setTimeout(() => document.getElementById('pin-input').focus(), 50);
       });
-
+      document.getElementById('pin-close-btn').addEventListener('click', () => {
+        document.getElementById('pin-modal').classList.add('hidden');
+      });
       document.getElementById('pin-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const entered = document.getElementById('pin-input').value.trim();
         if (entered === ADMIN_PIN) {
           document.getElementById('pin-modal').classList.add('hidden');
-          resetScheduleForm();
+          document.getElementById('admin-modal').classList.remove('hidden');
           renderAdminLists();
           renderAdminStats();
-          document.getElementById('admin-modal').classList.remove('hidden');
         } else {
           document.getElementById('pin-error').classList.remove('hidden');
-          document.getElementById('pin-input').select();
         }
       });
+      document.getElementById('admin-close-btn').addEventListener('click', () => {
+        document.getElementById('admin-modal').classList.add('hidden');
+      });
 
-      // Admin Tabs
+      // Admin Tab Switching
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.adminTab;
@@ -3313,91 +3311,42 @@
               active ? 'border-sky-600 text-sky-700' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`;
           });
-          ['schedules', 'categories', 'backup', 'stats'].forEach(tab => {
-            document.getElementById(`admin-tab-${tab}`).classList.toggle('hidden', tab !== target);
+          ['schedules', 'categories', 'backup', 'stats'].forEach(t => {
+            document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== target);
           });
           if (target === 'stats') renderAdminStats();
         });
       });
 
-      // Admin Setting: Toggle Cancelled Events Visibility on Public Screen
+      // Show Cancelled Toggle
       document.getElementById('toggle-show-cancelled').addEventListener('change', async (e) => {
-        const show = e.target.checked;
-        await saveSettingsToDB({ showCancelledOnPublic: show });
-        showToast(show ? '취소된 일정이 메인 화면에 표시됩니다.' : '취소된 일정이 메인 화면에서 숨겨집니다.');
+        await saveSettingsToDB({ showCancelledOnPublic: e.target.checked });
+        showToast(e.target.checked ? '취소 일정이 메인 화면에 표시됩니다.' : '취소 일정이 메인 화면에서 숨겨집니다.');
       });
 
-      // Admin Stats Controls (Period Type, Year, Month Range, Custom Date, Mode)
-      document.querySelectorAll('.stats-period-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.statsPeriodType = btn.dataset.periodType;
-          renderAdminStats();
-        });
+      // Schedule Form Listeners
+      ['f-start-date', 'f-end-date', 'f-tbd'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateFormDurationPreview);
       });
-
-      document.getElementById('stats-year-select').addEventListener('change', (e) => {
-        state.statsYear = e.target.value;
-        renderAdminStats();
-      });
-
-      document.getElementById('stats-range-year').addEventListener('change', (e) => {
-        state.statsRangeYear = e.target.value;
-        renderAdminStats();
-      });
-
-      document.getElementById('stats-start-month').addEventListener('change', (e) => {
-        state.statsStartMonth = Number(e.target.value);
-        if (state.statsEndMonth < state.statsStartMonth) {
-          state.statsEndMonth = state.statsStartMonth;
+      document.getElementById('f-start-date').addEventListener('change', (e) => {
+        const endInput = document.getElementById('f-end-date');
+        if (!endInput.value || endInput.value < e.target.value) {
+          endInput.value = e.target.value;
+          updateFormDurationPreview();
         }
-        renderAdminStats();
       });
 
-      document.getElementById('stats-end-month').addEventListener('change', (e) => {
-        state.statsEndMonth = Number(e.target.value);
-        if (state.statsStartMonth > state.statsEndMonth) {
-          state.statsStartMonth = state.statsEndMonth;
-        }
-        renderAdminStats();
-      });
-
-      document.querySelectorAll('.stats-quarter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.statsStartMonth = Number(btn.dataset.qStart);
-          state.statsEndMonth = Number(btn.dataset.qEnd);
-          renderAdminStats();
-        });
-      });
-
-      document.getElementById('stats-start-date').addEventListener('change', (e) => {
-        state.statsStartDate = e.target.value;
-        renderAdminStats();
-      });
-
-      document.getElementById('stats-end-date').addEventListener('change', (e) => {
-        state.statsEndDate = e.target.value;
-        renderAdminStats();
-      });
-
-      document.querySelectorAll('.stats-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.statsMode = btn.dataset.statsMode;
-          renderAdminStats();
-        });
-      });
-
-      // Schedule Form Image Upload & Preview
       document.getElementById('f-image-file').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const base64 = await compressImageToBase64(file);
-          state.uploadedImageBase64 = base64;
+          const b64 = await compressImageToBase64(file);
+          state.uploadedImageBase64 = b64;
           document.getElementById('f-image-url').value = '';
-          document.getElementById('f-image-preview').src = base64;
+          document.getElementById('f-image-preview').src = b64;
           document.getElementById('f-image-preview-wrap').classList.remove('hidden');
         } catch {
-          showToast('이미지를 불러오는 중 오류가 발생했습니다.', 'error');
+          showToast('이미지 처리 중 오류가 발생했습니다.', 'error');
         }
       });
 
@@ -3419,106 +3368,63 @@
         document.getElementById('f-image-preview-wrap').classList.add('hidden');
       });
 
-      document.getElementById('f-start-date').addEventListener('change', (e) => {
-        const endInput = document.getElementById('f-end-date');
-        if (!endInput.value || endInput.value < e.target.value) {
-          endInput.value = e.target.value;
-        }
-        updateFormDurationPreview();
-      });
-      document.getElementById('f-end-date').addEventListener('change', updateFormDurationPreview);
-      document.getElementById('f-tbd').addEventListener('change', updateFormDurationPreview);
-
       document.getElementById('schedule-form-reset').addEventListener('click', resetScheduleForm);
 
-      // Schedule Form Submit
       document.getElementById('schedule-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const editId = document.getElementById('edit-schedule-id').value.trim();
-        const title = document.getElementById('f-title').value.trim();
-        const host = document.getElementById('f-host').value.trim();
-        const capacity = document.getElementById('f-capacity').value.trim();
-        const status = document.getElementById('f-status').value;
-        const category = document.getElementById('f-category').value;
-        const isTBD = document.getElementById('f-tbd').checked;
-        const isPinned = document.getElementById('f-pinned').checked;
-        const startDate = document.getElementById('f-start-date').value;
-        const startTime = document.getElementById('f-start-time').value || '09:00';
-        const endDate = document.getElementById('f-end-date').value || startDate;
-        const endTime = document.getElementById('f-end-time').value || '18:00';
-        const notes = document.getElementById('f-notes').value.trim();
-        const imageUrl = state.uploadedImageBase64 || document.getElementById('f-image-url').value.trim();
+        const editId = document.getElementById('edit-schedule-id').value;
+        const existing = editId ? state.schedules.find(s => s.id === editId) : null;
 
-        if (!title || !host || !startDate) {
-          showToast('필수 항목(제목, 주최자, 시작일)을 입력해 주세요.', 'warn');
-          return;
+        const isPinned = document.getElementById('f-pinned').checked;
+        if (isPinned) {
+          const otherPinnedCount = state.schedules.filter(s => s.isPinned && s.id !== editId && s.status !== '취소').length;
+          if (otherPinnedCount >= MAX_PINNED) {
+            showToast(`주요 일정 상단 고정은 최대 ${MAX_PINNED}개까지 가능합니다.`, 'warn');
+            return;
+          }
         }
+
+        const startDate = document.getElementById('f-start-date').value;
+        const endDate = document.getElementById('f-end-date').value || startDate;
         if (endDate < startDate) {
           showToast('종료일은 시작일보다 빠를 수 없습니다.', 'warn');
           return;
         }
 
-        if (isPinned) {
-          const otherPinnedCount = state.schedules.filter(s => s.isPinned && s.id !== editId).length;
-          if (otherPinnedCount >= MAX_PINNED) {
-            showToast(`주요 일정은 최대 ${MAX_PINNED}개까지만 고정할 수 있습니다.`, 'warn');
-            return;
-          }
-        }
-
-        const existing = editId ? state.schedules.find(s => s.id === editId) : null;
-        const createdAt = existing
-          ? (existing.createdAt || '')
-          : new Date().toISOString();
-
+        const imageUrl = state.uploadedImageBase64 || document.getElementById('f-image-url').value.trim();
         const item = {
           id: editId || `ev-${Date.now()}`,
-          createdAt,
-          title,
-          host,
-          capacity,
-          status,
-          category,
-          isTBD,
-          isPinned,
+          title: document.getElementById('f-title').value.trim(),
+          host: document.getElementById('f-host').value.trim(),
+          capacity: document.getElementById('f-capacity').value.trim(),
+          status: document.getElementById('f-status').value,
+          category: document.getElementById('f-category').value,
           startDate,
-          startTime,
+          startTime: document.getElementById('f-start-time').value || '09:00',
           endDate,
-          endTime,
+          endTime: document.getElementById('f-end-time').value || '18:00',
+          isTBD: document.getElementById('f-tbd').checked,
+          isPinned,
           imageUrl,
-          notes
+          notes: document.getElementById('f-notes').value.trim(),
+          createdAt: existing?.createdAt || (editId ? '' : new Date().toISOString())
         };
 
         await saveScheduleToDB(item);
-        showToast(editId ? '일정이 수정되었습니다.' : '새 일정이 등록되었습니다. (3일간 NEW 표시)');
         resetScheduleForm();
+        showToast(editId ? '일정이 수정되었습니다.' : '신규 일정이 등록되었습니다.');
       });
 
-      // Category Form Submit
+      // Category Form
       document.getElementById('category-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const editId = document.getElementById('edit-cat-id').value.trim();
+        const editId = document.getElementById('edit-cat-id').value;
         const name = document.getElementById('cat-name-input').value.trim();
         const color = document.getElementById('cat-color-input').value;
-
         if (!name) return;
 
-        const duplicate = state.categories.find(c => c.name === name && c.id !== editId);
-        if (duplicate) {
-          showToast('이미 존재하는 카테고리 이름입니다.', 'warn');
-          return;
-        }
-
-        const oldCat = editId ? state.categories.find(c => c.id === editId) : null;
-        const catObj = { id: editId || `cat-${Date.now()}`, name, color };
-        await saveCategoryToDB(catObj);
-
-        if (oldCat && oldCat.name !== name) {
-          const affected = state.schedules.filter(s => s.category === oldCat.name);
-          for (const ev of affected) {
-            await saveScheduleToDB({ ...ev, category: name });
-          }
-        }
+        const cat = { id: editId || `cat-${Date.now()}`, name, color };
+        await saveCategoryToDB(cat);
 
         document.getElementById('category-form').reset();
         document.getElementById('edit-cat-id').value = '';
@@ -3534,64 +3440,109 @@
         document.getElementById('cat-cancel-btn').classList.add('hidden');
       });
 
-      // Backup: Export JSON
+      // Backup / Restore JSON
       document.getElementById('export-json-btn').addEventListener('click', () => {
-        const yearVal = document.getElementById('backup-year-select').value;
-        const filtered = yearVal === 'ALL'
+        const year = document.getElementById('backup-year-select').value;
+        const target = year === 'ALL'
           ? state.schedules
-          : state.schedules.filter(s => s.startDate.startsWith(yearVal));
-
+          : state.schedules.filter(s => s.startDate.startsWith(year));
         const payload = {
           exportedAt: new Date().toISOString(),
-          filterYear: yearVal,
+          year,
           categories: state.categories,
-          schedules: filtered
+          schedules: target
         };
-
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `지구별여행자_일정백업_${yearVal}_${todayStr}.json`;
-        document.body.appendChild(a);
+        a.download = `earth-traveler-schedule-${year}-${todayStr}.json`;
         a.click();
-        a.remove();
         URL.revokeObjectURL(url);
-        showToast(`${filtered.length}건의 일정을 JSON으로 백업했습니다.`);
+        showToast(`${target.length}건의 일정이 백업 파일로 다운로드되었습니다.`);
       });
 
-      // Backup: Import / Merge JSON
       document.getElementById('import-json-input').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         try {
           const text = await file.text();
           const data = JSON.parse(text);
+          const importedSchedules = Array.isArray(data) ? data : (data.schedules || []);
           const importedCats = Array.isArray(data.categories) ? data.categories : [];
-          const importedScheds = Array.isArray(data.schedules) ? data.schedules : (Array.isArray(data) ? data : []);
 
           for (const cat of importedCats) {
             if (cat.id && cat.name) await saveCategoryToDB(cat);
           }
-          let addedCount = 0;
-          for (const ev of importedScheds) {
+          let count = 0;
+          for (const ev of importedSchedules) {
             if (ev.id && ev.title && ev.startDate) {
               await saveScheduleToDB(ev);
-              addedCount++;
+              count++;
             }
           }
-          showToast(`${addedCount}건의 일정 데이터를 복원·병합했습니다.`);
+          showToast(`${count}건의 일정을 복원·병합했습니다.`);
         } catch {
           showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
-        } finally {
-          e.target.value = '';
         }
+        e.target.value = '';
+      });
+
+      // Statistics Controls
+      document.querySelectorAll('.stats-period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statsPeriodType = btn.dataset.periodType;
+          renderAdminStats();
+        });
+      });
+
+      document.querySelectorAll('.stats-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statsMode = btn.dataset.statsMode;
+          renderAdminStats();
+        });
+      });
+
+      document.getElementById('stats-year-select').addEventListener('change', (e) => {
+        state.statsYear = e.target.value;
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-range-year').addEventListener('change', (e) => {
+        state.statsRangeYear = e.target.value;
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-start-month').addEventListener('change', (e) => {
+        state.statsStartMonth = Number(e.target.value);
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-end-month').addEventListener('change', (e) => {
+        state.statsEndMonth = Number(e.target.value);
+        renderAdminStats();
+      });
+
+      document.querySelectorAll('.stats-quarter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statsStartMonth = Number(btn.dataset.qStart);
+          state.statsEndMonth = Number(btn.dataset.qEnd);
+          renderAdminStats();
+        });
+      });
+
+      document.getElementById('stats-start-date').addEventListener('change', (e) => {
+        state.statsStartDate = e.target.value;
+        renderAdminStats();
+      });
+
+      document.getElementById('stats-end-date').addEventListener('change', (e) => {
+        state.statsEndDate = e.target.value;
+        renderAdminStats();
       });
     }
 
-    // =========================================================================
-    // 10. INITIALIZE APP
-    // =========================================================================
+    // Start Application
     bindEvents();
     initDatabase();
   </script>
