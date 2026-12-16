@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>지구별여행자 향후 일정</title>
+  <title>지구별여행자 일정표</title>
 
   <!-- Pretendard & Noto Sans KR Web Fonts -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
@@ -155,14 +155,14 @@
       </defs>
     </svg>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-5">
 
-        <!-- Left: Club Globe Logo & Title (Mobile/Tablet shows TCAT on top-right) -->
-        <div class="flex items-center justify-between lg:justify-start gap-3 sm:gap-5 flex-1">
-          <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
-            <!-- Club Globe Logo (Top-Left, Enlarged to match Hero Banner Height) -->
-            <div class="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full bg-white p-1 shadow-2xl ring-[3px] ring-teal-400/90 overflow-hidden shrink-0">
+        <!-- Left: Club Globe Logo & Title (Mobile shows compact Globe Logo only; Tablet shows both; PC keeps full size) -->
+        <div class="flex items-center justify-between lg:justify-start gap-3 sm:gap-5 flex-1 min-w-0">
+          <div class="flex items-center gap-3 sm:gap-5 min-w-0 flex-1">
+            <!-- Club Globe Logo (Compact on Mobile, Enlarged on PC to match Hero Banner Height) -->
+            <div class="w-14 h-14 sm:w-20 sm:h-20 lg:w-36 lg:h-36 rounded-full bg-white p-0.5 sm:p-1 shadow-xl lg:shadow-2xl ring-2 lg:ring-[3px] ring-teal-400/90 overflow-hidden shrink-0">
               <img
                 src="logo.png"
                 alt="지구별여행자 로고"
@@ -170,34 +170,34 @@
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
               />
               <!-- Fallback SVG Globe Emblem -->
-              <div style="display:none" class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center text-center p-2">
-                <svg class="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-teal-600" viewBox="0 0 64 64" fill="none">
+              <div style="display:none" class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center text-center p-1 sm:p-2">
+                <svg class="w-8 h-8 sm:w-12 sm:h-12 lg:w-20 lg:h-20 text-teal-600" viewBox="0 0 64 64" fill="none">
                   <circle cx="32" cy="32" r="24" fill="#2dd4bf" stroke="#0f4c5c" stroke-width="3"/>
                   <path d="M18 24c4-4 10-3 12 1s-2 9 3 11 10-1 13 4c2 4-1 11-7 13" stroke="#fffbeb" stroke-width="4" stroke-linecap="round"/>
                   <circle cx="24" cy="40" r="4" fill="#fffbeb"/>
                 </svg>
-                <span class="text-[11px] font-extrabold text-sky-900 leading-none mt-1">지구별</span>
+                <span class="hidden sm:inline text-[10px] lg:text-[11px] font-extrabold text-sky-900 leading-none mt-0.5 lg:mt-1">지구별</span>
               </div>
             </div>
 
             <!-- Site Title & Subtitle -->
-            <div class="min-w-0">
-              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-bold tracking-wider text-teal-200 uppercase mb-1.5">
+            <div class="min-w-0 flex-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-xs font-bold tracking-wider text-teal-200 uppercase mb-1 sm:mb-1.5">
                 <span>✈ SINCE 2024</span>
-                <span class="opacity-50">•</span>
-                <span>TRAVEL & SOCIAL CLUB</span>
+                <span class="opacity-50 hidden xs:inline sm:inline">•</span>
+                <span class="hidden sm:inline">TRAVEL & SOCIAL CLUB</span>
               </div>
-              <h1 class="text-2xl sm:text-4xl lg:text-[2.45rem] font-extrabold tracking-tight text-white leading-tight">
-                지구별여행자 <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-sky-300">향후 일정</span>
+              <h1 class="text-xl sm:text-3xl lg:text-[2.45rem] font-extrabold tracking-tight text-white leading-tight break-keep">
+                지구별여행자 <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-sky-300">일정표</span>
               </h1>
-              <p class="text-xs sm:text-base text-slate-300 mt-1.5 font-medium">
+              <p class="text-xs sm:text-sm lg:text-base text-slate-300 mt-1 sm:mt-1.5 font-medium break-keep">
                 함께 떠나는 국내·해외 여행과 즐거운 모임 캘린더
               </p>
             </div>
           </div>
 
-          <!-- Mascot TCAT Logo (Mobile/Tablet Top-Right, Enlarged) -->
-          <div class="lg:hidden w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-1 shadow-2xl ring-[3px] ring-amber-400/90 overflow-hidden shrink-0">
+          <!-- Mascot TCAT Logo (Hidden on narrow mobile to prevent layout break; visible on Tablet top-right) -->
+          <div class="hidden sm:block lg:hidden w-20 h-20 rounded-full bg-white p-1 shadow-xl ring-2 ring-amber-400/90 overflow-hidden shrink-0">
             <img
               src="tcat.png"
               alt="TCAT 로고"
@@ -205,7 +205,7 @@
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
             <div style="display:none" class="w-full h-full rounded-full bg-amber-50 flex flex-col items-center justify-center">
-              <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 64 64" fill="none">
+              <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
                 <circle cx="32" cy="36" r="18" fill="#fb923c"/>
                 <path d="M18 24l4-10 8 8M46 24l-4-10-8 8" fill="#fb923c"/>
                 <rect x="22" y="12" width="20" height="8" rx="4" fill="#0284c7"/>
@@ -220,11 +220,11 @@
         </div>
 
         <!-- Right: Boarding Pass Card + Desktop TCAT Logo (Far Top-Right, Enlarged) -->
-        <div class="flex items-center gap-4 shrink-0">
+        <div class="flex items-center gap-4 shrink-0 w-full lg:w-auto">
           <!-- Stylized Airplane Boarding Pass Card -->
           <div class="boarding-pass text-slate-900 rounded-2xl shadow-2xl border border-white/40 overflow-hidden w-full lg:w-[370px] xl:w-[400px] shrink-0">
             <!-- Ticket Top Strip -->
-            <div class="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 px-4 py-2 flex items-center justify-between text-white">
+            <div class="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 px-3.5 sm:px-4 py-2 flex items-center justify-between text-white">
               <div class="flex items-center gap-2">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
                 <span class="text-xs font-bold tracking-widest uppercase">BOARDING PASS</span>
@@ -233,11 +233,11 @@
             </div>
 
             <!-- Ticket Body -->
-            <div class="p-4 flex items-center justify-between gap-3">
-              <div class="flex-1">
+            <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+              <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 sm:gap-3">
                   <div>
-                    <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 leading-none">ICN</div>
+                    <div class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 leading-none">ICN</div>
                     <div class="text-[10px] text-slate-500 font-medium mt-0.5">SEOUL</div>
                   </div>
                   <div class="flex-1 flex items-center gap-1 text-teal-600">
@@ -246,24 +246,24 @@
                     <div class="h-[2px] flex-1 border-t-2 border-dashed border-slate-300"></div>
                   </div>
                   <div class="text-right">
-                    <div class="font-mono text-xl sm:text-2xl font-extrabold text-sky-700 leading-none">WORLD</div>
+                    <div class="font-mono text-lg sm:text-2xl font-extrabold text-sky-700 leading-none">WORLD</div>
                     <div class="text-[10px] text-slate-500 font-medium mt-0.5">EARTH TRAVELER</div>
                   </div>
                 </div>
 
                 <!-- Quick Stats -->
-                <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-dashed border-slate-200">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-3 pt-3 border-t border-dashed border-slate-200">
                   <div>
                     <div class="text-[10px] text-slate-400 font-semibold uppercase">예정 일정</div>
-                    <div id="stat-upcoming" class="font-mono text-base font-extrabold text-slate-800">-</div>
+                    <div id="stat-upcoming" class="font-mono text-sm sm:text-base font-extrabold text-slate-800">-</div>
                   </div>
                   <div>
                     <div class="text-[10px] text-slate-400 font-semibold uppercase">현재 모집중</div>
-                    <div id="stat-recruiting" class="font-mono text-base font-extrabold text-emerald-600">-</div>
+                    <div id="stat-recruiting" class="font-mono text-sm sm:text-base font-extrabold text-emerald-600">-</div>
                   </div>
                   <div>
                     <div class="text-[10px] text-slate-400 font-semibold uppercase">TODAY</div>
-                    <div id="stat-today" class="font-mono text-xs sm:text-sm font-extrabold text-sky-700 mt-0.5">-</div>
+                    <div id="stat-today" class="font-mono text-[11px] sm:text-sm font-extrabold text-sky-700 mt-0.5 truncate">-</div>
                   </div>
                 </div>
               </div>
@@ -307,7 +307,22 @@
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
 
-    <!-- ==================== 2. TOP SEARCH & CATEGORY FILTER BAR ==================== -->
+    <!-- ==================== 2. PINNED TOP NOTICES BOX (주요 일정 - Max 10, right below Boarding Pass) ==================== -->
+    <section id="pinned-section" class="bg-gradient-to-br from-white via-sky-50/40 to-teal-50/40 rounded-2xl shadow-sm border border-teal-200/80 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-600 text-white text-base shadow-sm">📌</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">주요 일정</h2>
+        </div>
+        <span id="pinned-count" class="text-xs sm:text-sm font-mono font-bold text-teal-700 bg-teal-100 px-3 py-1 rounded-full">0 / 10</span>
+      </div>
+
+      <div id="pinned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. SEARCH, FAVORITES & CATEGORY FILTER BAR (Directly above Calendar) ==================== -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4 space-y-3">
       <!-- Search Input + Prominent Favorites Button -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -357,21 +372,6 @@
         <button id="search-reset-btn-2" class="text-xs font-semibold text-sky-600 hover:underline">캘린더로 돌아가기</button>
       </div>
       <div id="search-results-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-    </section>
-
-    <!-- ==================== 3. PINNED TOP NOTICES BOX (상단 공지 일정 - Max 10) ==================== -->
-    <section id="pinned-section" class="bg-gradient-to-br from-white via-sky-50/40 to-teal-50/40 rounded-2xl shadow-sm border border-teal-200/80 p-4 sm:p-5">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-600 text-white text-base shadow-sm">📌</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">주요 추천 · 상단 공지 일정</h2>
-        </div>
-        <span id="pinned-count" class="text-xs sm:text-sm font-mono font-bold text-teal-700 bg-teal-100 px-3 py-1 rounded-full">0 / 10</span>
-      </div>
-
-      <div id="pinned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-        <!-- Dynamically populated -->
-      </div>
     </section>
 
     <!-- ==================== 4. CALENDAR CONTAINER ==================== -->
@@ -463,7 +463,7 @@
   <footer class="mt-10 bg-slate-900 text-slate-400 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-center sm:text-left">
-        <p class="text-sm font-bold text-white">지구별여행자 향후 일정</p>
+        <p class="text-sm font-bold text-white">지구별여행자 일정표</p>
         <p class="text-xs text-slate-400 mt-0.5">SINCE 2024 • 모든 일정은 누적 보관되며 연간 백업을 지원합니다.</p>
       </div>
       <button
