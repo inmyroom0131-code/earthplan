@@ -3265,6 +3265,10 @@
 
       // Open Favorites Modal
       document.getElementById('open-favorites-btn').addEventListener('click', openFavoritesModal);
+
+      // Confirm Modal Buttons
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
         state.confirmCallback = null;
       });
       document.getElementById('confirm-ok').addEventListener('click', async () => {
