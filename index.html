@@ -542,6 +542,22 @@
           </div>
         </div>
 
+        <!-- Location & Map Link Row -->
+        <div id="detail-location-wrap" class="hidden bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-semibold text-emerald-700">장소 (지도 바로가기)</div>
+            <a id="detail-location-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-base font-extrabold text-emerald-950 hover:text-emerald-700 underline decoration-emerald-400 underline-offset-4 mt-0.5 inline-flex items-center gap-1.5 break-all">
+              <span>📍</span>
+              <span id="detail-location-link-text"></span>
+              <span class="text-xs font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full no-underline shrink-0">지도 열기 ↗</span>
+            </a>
+            <div id="detail-location-text" class="hidden text-base font-extrabold text-emerald-950 mt-0.5 flex items-center gap-1.5">
+              <span>📍</span>
+              <span id="detail-location-plain"></span>
+            </div>
+          </div>
+        </div>
+
         <div id="detail-notes-wrap" class="hidden">
           <div class="text-xs font-bold text-slate-500 mb-1">메모 / 안내사항</div>
           <p id="detail-notes" class="text-sm text-slate-700 whitespace-pre-line bg-slate-50 p-3.5 rounded-xl border border-slate-100"></p>
@@ -689,6 +705,18 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">모집인원 <span class="text-slate-400 font-medium">(미입력 시 '미정' 자동 표시)</span></label>
                 <input id="f-capacity" type="text" placeholder="예: 8명, 12명, 선착순 6명" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Location Name (장소명) -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">장소명 <span class="text-slate-400 font-medium">(선택)</span></label>
+                <input id="f-location-name" type="text" placeholder="예: 신논현역 3번 출구, 예술의전당" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Location Map URL (장소 링크: 네이버 지도, 구글 지도, 고덕지도 등) -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">장소 링크 <span class="text-slate-400 font-medium">(네이버·구글·고덕지도 URL)</span></label>
+                <input id="f-location-url" type="url" placeholder="https://naver.me/... 또는 https://maps.app.goo.gl/..." class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
               <!-- Status -->
@@ -1325,6 +1353,39 @@
         return `<span class="ui-badge ${isUndecided ? 'bg-slate-100 text-slate-500' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'}">👥 ${escapeHtml(cap)}</span>`;
       }
       return `<span class="ui-badge ${isUndecided ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'}">👥 모집인원: ${escapeHtml(cap)}</span>`;
+    }
+
+    // 장소 링크 안전 정규화 (네이버 지도 / 구글 지도 / 고덕지도 등 외부 URL)
+    function normalizeExternalUrl(rawUrl) {
+      const trimmed = String(rawUrl ?? '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) return `https://${trimmed}`;
+      return '';
+    }
+
+    // 장소명 및 지도 바로가기 링크 렌더링
+    function renderLocationHtml(ev, compact = false) {
+      const locName = String(ev?.locationName ?? '').trim();
+      const locUrl = normalizeExternalUrl(ev?.locationUrl);
+      if (!locName && !locUrl) return '';
+      const label = locName || '지도 보기';
+
+      if (locUrl) {
+        return `<a href="${escapeHtml(locUrl)}" target="_blank" rel="noopener noreferrer" class="location-link inline-flex items-center gap-1 ${
+          compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
+        } rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-extrabold transition max-w-full" title="${escapeHtml(label)} 지도 열기">
+          <span class="shrink-0">📍</span>
+          <span class="truncate underline decoration-emerald-400 underline-offset-2">${escapeHtml(label)}</span>
+          <span class="shrink-0 text-[10px] opacity-80">↗</span>
+        </a>`;
+      }
+      return `<span class="inline-flex items-center gap-1 ${
+        compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
+      } rounded-lg bg-slate-100 text-slate-700 border border-slate-200/70 font-bold max-w-full">
+        <span class="shrink-0">📍</span>
+        <span class="truncate">${escapeHtml(label)}</span>
+      </span>`;
     }
 
     const now = new Date();
@@ -1971,6 +2032,7 @@
                 </div>
                 ${durationBadge}
               </div>
+              ${renderLocationHtml(ev, true) ? `<div class="mt-2 flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
             </div>
             <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
               <div class="flex items-center gap-1.5 min-w-0">
@@ -2006,6 +2068,7 @@
         ev.category.toLowerCase().includes(q) ||
         ev.status.toLowerCase().includes(q) ||
         ev.startDate.includes(q) ||
+        String(ev.locationName ?? '').toLowerCase().includes(q) ||
         formatCapacity(ev.capacity).toLowerCase().includes(q)
       ).sort((a, b) => a.startDate.localeCompare(b.startDate));
 
@@ -2041,6 +2104,7 @@
                 <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
                 ${durationBadge}
               </div>
+              ${renderLocationHtml(ev, true) ? `<div class="mt-1.5 flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
               <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-600">
                 ${capBadge}
                 <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
@@ -2371,6 +2435,7 @@
                           <span>📅 ${dateLabel}</span>
                           ${durationBadge}
                         </div>
+                        ${renderLocationHtml(ev, true) ? `<div class="flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
                         <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 text-[11px] text-slate-500">
                           <span>👥 ${escapeHtml(formatCapacity(ev.capacity))}</span>
                           <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline truncate">👤 ${escapeHtml(ev.host)}</button>
@@ -2435,6 +2500,7 @@
                     <span class="text-xs font-semibold text-slate-500">⏰ ${ev.startTime || '09:00'} ~ ${ev.endTime || '18:00'}</span>
                   </div>
                   <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs sm:text-sm text-slate-600">
+                    ${renderLocationHtml(ev, false)}
                     ${getCapacityBadgeHtml(ev)}
                     <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 주최: ${escapeHtml(ev.host)}</button>
                   </div>
@@ -2517,6 +2583,13 @@
               <span class="font-extrabold text-slate-800 truncate">👤 주최: <span class="text-sky-700">${escapeHtml(ev.host)}</span></span>
               <span class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 shrink-0">👥 ${escapeHtml(capText)}</span>
             </div>
+            ${(ev.locationName || normalizeExternalUrl(ev.locationUrl))
+              ? `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50/90 border border-emerald-100 rounded-lg px-2.5 py-1.5">
+                   <span>📍</span>
+                   <span class="truncate">${escapeHtml(ev.locationName?.trim() || '지도 링크 등록됨')}</span>
+                 </div>`
+              : ''
+            }
             ${ev.notes && ev.notes.trim()
               ? `<p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 line-clamp-2 leading-relaxed">${escapeHtml(ev.notes)}</p>`
               : ''
@@ -2536,6 +2609,12 @@
     }
 
     function attachCardListeners(container, enableHoverPreview = false) {
+      container.querySelectorAll('.location-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideHoverPopover();
+        });
+      });
       container.querySelectorAll('.fav-toggle-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -2641,6 +2720,30 @@
       document.getElementById('detail-capacity').textContent = `👥 ${formatCapacity(ev.capacity)}`;
       document.getElementById('detail-pinned-tag').classList.toggle('hidden', !ev.isPinned);
 
+      const locWrap = document.getElementById('detail-location-wrap');
+      const locLink = document.getElementById('detail-location-link');
+      const locLinkText = document.getElementById('detail-location-link-text');
+      const locText = document.getElementById('detail-location-text');
+      const locPlain = document.getElementById('detail-location-plain');
+      const locName = String(ev.locationName ?? '').trim();
+      const locUrl = normalizeExternalUrl(ev.locationUrl);
+
+      if (locName || locUrl) {
+        locWrap.classList.remove('hidden');
+        if (locUrl) {
+          locLink.href = locUrl;
+          locLinkText.textContent = locName || '지도 보기';
+          locLink.classList.remove('hidden');
+          locText.classList.add('hidden');
+        } else {
+          locPlain.textContent = locName;
+          locText.classList.remove('hidden');
+          locLink.classList.add('hidden');
+        }
+      } else {
+        locWrap.classList.add('hidden');
+      }
+
       const notesWrap = document.getElementById('detail-notes-wrap');
       if (ev.notes && ev.notes.trim()) {
         document.getElementById('detail-notes').textContent = ev.notes;
@@ -2688,6 +2791,7 @@
                   ${getDurationBadgeHtml(ev)}
                   ${getCapacityBadgeHtml(ev, true)}
                 </div>
+                ${renderLocationHtml(ev, true) ? `<div class="flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
               </div>
             </div>
           `;
@@ -2730,6 +2834,7 @@
                   <span>📅 ${dateLabel}</span>
                   ${getDurationBadgeHtml(ev)}
                 </div>
+                ${renderLocationHtml(ev, true) ? `<div class="flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
                 <div class="flex items-center justify-between text-xs text-slate-500 pt-0.5">
                   ${getCapacityBadgeHtml(ev, true)}
                   <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
@@ -2778,6 +2883,7 @@
                 <span>📅 ${dateLabel}</span>
                 ${getDurationBadgeHtml(ev)}
               </div>
+              ${renderLocationHtml(ev, true) ? `<div class="flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
               <div class="flex items-center justify-between text-xs text-slate-500 pt-0.5">
                 ${getCapacityBadgeHtml(ev, true)}
                 <button data-host="${escapeHtml(ev.host)}" class="host-clickable font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
@@ -2824,6 +2930,7 @@
                   ${getDurationBadgeHtml(ev)}
                   <span>👤 ${escapeHtml(ev.host)}</span>
                   <span>👥 ${escapeHtml(formatCapacity(ev.capacity))}</span>
+                  ${renderLocationHtml(ev, true)}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -2912,6 +3019,8 @@
       document.getElementById('f-title').value = ev.title || '';
       document.getElementById('f-host').value = ev.host || '';
       document.getElementById('f-capacity').value = ev.capacity || '';
+      document.getElementById('f-location-name').value = ev.locationName || '';
+      document.getElementById('f-location-url').value = ev.locationUrl || '';
       document.getElementById('f-status').value = ev.status || '모집중';
       document.getElementById('f-category').value = ev.category || (state.categories[0]?.name || '모임');
       document.getElementById('f-start-date').value = ev.startDate || todayStr;
@@ -3393,6 +3502,8 @@
           title: document.getElementById('f-title').value.trim(),
           host: document.getElementById('f-host').value.trim(),
           capacity: document.getElementById('f-capacity').value.trim(),
+          locationName: document.getElementById('f-location-name').value.trim(),
+          locationUrl: document.getElementById('f-location-url').value.trim(),
           status: document.getElementById('f-status').value,
           category: document.getElementById('f-category').value,
           startDate,
