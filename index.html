@@ -309,22 +309,35 @@
 
     <!-- ==================== 2. TOP SEARCH & CATEGORY FILTER BAR ==================== -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4 space-y-3">
-      <!-- Search Input -->
-      <div class="relative w-full">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
-        </svg>
-        <input
-          id="search-input"
-          type="text"
-          placeholder="일정 제목, 주최자, 종류(해외여행/모임 등), 상태(모집중 등) 검색..."
-          class="w-full pl-10 pr-24 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition"
-        />
+      <!-- Search Input + Prominent Favorites Button -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="일정 제목, 주최자, 종류(해외여행/모임 등), 상태(모집중 등) 검색..."
+            class="w-full pl-10 pr-24 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition"
+          />
+          <button
+            id="search-clear-btn"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-lg transition"
+          >
+            검색 초기화
+          </button>
+        </div>
+
+        <!-- Prominent Favorites Menu Button -->
         <button
-          id="search-clear-btn"
-          class="hidden absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-lg transition"
+          id="open-favorites-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-sm font-extrabold shadow-sm hover:shadow-md transition shrink-0 cursor-pointer"
         >
-          검색 초기화
+          <span class="text-base leading-none">❤️</span>
+          <span>관심일정</span>
+          <span id="favorites-count-badge" class="font-mono text-xs font-extrabold bg-white/25 px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
 
@@ -469,7 +482,10 @@
       <div id="detail-banner" class="relative h-48 sm:h-56 bg-slate-800 flex items-end p-5 overflow-hidden shrink-0">
         <img id="detail-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/95 via-slate-900/40 to-transparent"></div>
-        <button id="detail-close-btn" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition">✕</button>
+        <div class="absolute top-3.5 right-3.5 flex items-center gap-2 z-20">
+          <button id="detail-fav-btn" type="button" class="w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center text-lg transition cursor-pointer" title="관심일정 등록/해제">🤍</button>
+          <button id="detail-close-btn" class="w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition cursor-pointer">✕</button>
+        </div>
         <div class="relative z-10 w-full">
           <div class="flex flex-wrap items-center gap-1.5 mb-2">
             <span id="detail-new-badge" class="hidden ui-badge bg-violet-600 text-white ring-1 ring-white/70">NEW</span>
@@ -556,6 +572,25 @@
         <button id="day-list-close-btn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">✕</button>
       </div>
       <div id="day-list-modal-body" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 bg-slate-50">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2-C: FAVORITES MODAL (내 관심일정 모아보기) ==================== -->
+  <div id="favorites-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden animate-modal max-h-[88vh] flex flex-col">
+      <div class="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 text-white p-5 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-xs font-semibold text-rose-100 uppercase tracking-wider">MY FAVORITE SCHEDULES</div>
+          <h3 id="favorites-modal-title" class="text-xl font-extrabold mt-0.5 flex items-center gap-2">
+            <span>❤️ 내 관심일정 모아보기</span>
+          </h3>
+          <p class="text-xs text-rose-100/90 mt-1">하트(❤️)를 눌러 찜해 둔 일정만 날짜순으로 모아볼 수 있습니다.</p>
+        </div>
+        <button id="favorites-close-btn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+      <div id="favorites-modal-list" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 bg-slate-50">
         <!-- Populated dynamically -->
       </div>
     </div>
@@ -1286,6 +1321,7 @@
     const state = {
       schedules: [],
       categories: [...DEFAULT_CATEGORIES],
+      favorites: new Set(),
       settings: {
         showCancelledOnPublic: false
       },
@@ -1303,7 +1339,8 @@
       statsEndDate: '2027-03-31',
       statsMode: 'include', // 'include' (미식여행 포함) | 'exclude' (미식여행 제외)
       uploadedImageBase64: '',
-      confirmCallback: null
+      confirmCallback: null,
+      activeDetailId: null
     };
 
     function getDDayInfo(startDate, endDate, isTBD) {
@@ -1482,8 +1519,68 @@
     const LOCAL_SCHEDULES_KEY = 'earth_traveler_schedules_v1';
     const LOCAL_CATEGORIES_KEY = 'earth_traveler_categories_v1';
     const LOCAL_SETTINGS_KEY = 'earth_traveler_settings_v1';
+    const LOCAL_FAVORITES_KEY = 'earth_traveler_favorites_v1';
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(LOCAL_FAVORITES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        state.favorites = new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        state.favorites = new Set();
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(LOCAL_FAVORITES_KEY, JSON.stringify(Array.from(state.favorites)));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function isFavorite(id) {
+      return state.favorites.has(id);
+    }
+
+    function toggleFavorite(id) {
+      if (!id) return;
+      if (state.favorites.has(id)) {
+        state.favorites.delete(id);
+        showToast('관심일정에서 해제되었습니다.', 'warn');
+      } else {
+        state.favorites.add(id);
+        showToast('❤️ 관심일정에 추가되었습니다.');
+      }
+      saveFavorites();
+      renderAll();
+
+      // Update detail modal heart button if currently open for this event
+      const detailModal = document.getElementById('detail-modal');
+      if (detailModal && !detailModal.classList.contains('hidden') && state.activeDetailId === id) {
+        updateDetailFavButton(id);
+      }
+      // Update favorites modal list if currently open
+      const favModal = document.getElementById('favorites-modal');
+      if (favModal && !favModal.classList.contains('hidden')) {
+        renderFavoritesModalList();
+      }
+    }
+
+    function renderHeartBtnHtml(evId, variant = 'card') {
+      const active = isFavorite(evId);
+      if (variant === 'bar') {
+        return `<button type="button" data-fav-id="${evId}" class="fav-toggle-btn inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/20 hover:bg-black/35 text-[11px] leading-none shrink-0 transition cursor-pointer" title="${active ? '관심일정 해제' : '관심일정 추가'}">${active ? '❤️' : '🤍'}</button>`;
+      }
+      return `<button type="button" data-fav-id="${evId}" class="fav-toggle-btn absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center text-base shadow-xs border transition cursor-pointer ${
+        active
+          ? 'bg-rose-50 border-rose-200 hover:bg-rose-100 scale-105'
+          : 'bg-white/90 border-slate-200 hover:bg-rose-50 hover:border-rose-200'
+      }" title="${active ? '관심일정 해제' : '관심일정 추가'}">${active ? '❤️' : '🤍'}</button>`;
+    }
 
     function loadLocalState() {
+      loadFavorites();
       try {
         const savedSched = localStorage.getItem(LOCAL_SCHEDULES_KEY);
         const savedCat = localStorage.getItem(LOCAL_CATEGORIES_KEY);
@@ -1738,12 +1835,21 @@
 
     function renderAll() {
       renderHeaderStats();
+      renderFavoritesButton();
       renderCategoryFilters();
       renderPinnedSection();
       renderSearchResults();
       renderCalendar();
       renderAdminLists();
       renderAdminStats();
+    }
+
+    function renderFavoritesButton() {
+      const badge = document.getElementById('favorites-count-badge');
+      if (!badge) return;
+      const validIds = new Set(getPublicSchedules().map(s => s.id));
+      const count = Array.from(state.favorites).filter(id => validIds.has(id)).length;
+      badge.textContent = String(count);
     }
 
     function renderHeaderStats() {
@@ -1829,10 +1935,11 @@
             : 'border-slate-200/90';
 
         return `
-          <div data-event-id="${ev.id}" class="event-clickable group bg-white rounded-2xl border ${cardBorder} hover:border-teal-400 hover:shadow-md transition p-3.5 flex flex-col justify-between cursor-pointer">
+          <div data-event-id="${ev.id}" class="event-clickable group relative bg-white rounded-2xl border ${cardBorder} hover:border-teal-400 hover:shadow-md transition p-3.5 flex flex-col justify-between cursor-pointer">
+            ${renderHeartBtnHtml(ev.id, 'card')}
             <div>
               <!-- Unified Top Badge Row -->
-              <div class="mb-2.5">
+              <div class="mb-2.5 pr-9">
                 ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
               </div>
               <div class="flex items-start gap-3">
@@ -1907,12 +2014,13 @@
         const isNew = isNewSchedule(ev);
         const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
         return `
-          <div data-event-id="${ev.id}" class="event-clickable bg-slate-50 hover:bg-sky-50/50 border ${cardBorder} rounded-2xl p-4 flex gap-3.5 cursor-pointer transition">
+          <div data-event-id="${ev.id}" class="event-clickable relative bg-slate-50 hover:bg-sky-50/50 border ${cardBorder} rounded-2xl p-4 flex gap-3.5 cursor-pointer transition">
+            ${renderHeartBtnHtml(ev.id, 'card')}
             ${ev.imageUrl
               ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />`
               : `<div class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
             }
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 pr-7">
               <div class="mb-1.5">
                 ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
               </div>
@@ -1983,6 +2091,7 @@
               <span class="ui-badge ${getStatusStyle(ev.status)}">${escapeHtml(ev.status)}</span>
               ${getCapacityBadgeHtml(ev, true)}
               <button data-host="${escapeHtml(ev.host)}" class="host-clickable text-xs font-bold text-sky-700 hover:underline">(${escapeHtml(ev.host)})</button>
+              ${renderHeartBtnHtml(ev.id, 'bar')}
             </div>
           `;
         }).join('');
@@ -2143,6 +2252,7 @@
               ${isStartCap ? `<span class="hidden xl:inline-flex ui-badge-sm bg-white/20 text-white">👥${escapeHtml(capText)}</span>` : ''}
               <span class="hidden sm:inline-flex ui-badge-sm bg-black/25 text-white ml-auto">${escapeHtml(ev.status)}</span>
               ${isStartCap ? `<span class="hidden xl:inline-flex ui-badge-sm font-mono bg-white/25 text-white">${dday.label}</span>` : ''}
+              ${isEndCap ? renderHeartBtnHtml(ev.id, 'bar') : ''}
             </div>
           `;
         });
@@ -2225,9 +2335,10 @@
                     ? 'border-violet-300 ring-1 ring-violet-200/70'
                     : 'border-slate-200';
                 return `
-                  <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-xl border ${cardBorder} hover:border-sky-400 p-2.5 shadow-xs cursor-pointer transition space-y-2">
+                  <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-xl border ${cardBorder} hover:border-sky-400 p-2.5 shadow-xs cursor-pointer transition space-y-2">
+                    ${renderHeartBtnHtml(ev.id, 'card')}
                     ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-2 w-full rounded-full" style="background-color:${color}"></div>`}
-                    ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
+                    <div class="pr-8">${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}</div>
                     <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
                     <div class="text-xs sm:text-[13px] font-mono font-extrabold text-sky-800 bg-sky-50 px-2 py-1 rounded-lg flex flex-wrap items-center justify-between gap-1">
                       <span>📅 ${dateLabel}</span>
@@ -2290,14 +2401,15 @@
                 ? 'border-violet-300 ring-1 ring-violet-200/70'
                 : 'border-slate-200';
             return `
-              <div data-event-id="${ev.id}" class="event-clickable bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 hover:shadow-md overflow-hidden cursor-pointer transition flex flex-col">
+              <div data-event-id="${ev.id}" class="event-clickable relative bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 hover:shadow-md overflow-hidden cursor-pointer transition flex flex-col">
+                ${renderHeartBtnHtml(ev.id, 'card')}
                 ${ev.imageUrl
                   ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-full h-48 object-cover" />`
                   : `<div class="h-3.5 w-full" style="background-color:${color}"></div>`
                 }
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                   <div>
-                    <div class="mb-2.5">
+                    <div class="mb-2.5 pr-9">
                       ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
                     </div>
                     <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</h3>
@@ -2324,6 +2436,12 @@
     }
 
     function attachCardListeners(container) {
+      container.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.favId);
+        });
+      });
       container.querySelectorAll('.host-clickable').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -2339,9 +2457,27 @@
     }
 
     // =========================================================================
-    // 7. MODALS (DETAIL & HOST HISTORY & DAY LIST)
+    // 7. MODALS (DETAIL & HOST HISTORY & DAY LIST & FAVORITES)
     // =========================================================================
+    function updateDetailFavButton(evId) {
+      const btn = document.getElementById('detail-fav-btn');
+      if (!btn) return;
+      const active = isFavorite(evId);
+      btn.textContent = active ? '❤️' : '🤍';
+      btn.title = active ? '관심일정 해제' : '관심일정 추가';
+    }
+
     function openDetailModal(ev) {
+      state.activeDetailId = ev.id;
+      updateDetailFavButton(ev.id);
+      const favBtn = document.getElementById('detail-fav-btn');
+      if (favBtn) {
+        favBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(ev.id);
+        };
+      }
+
       const color = getCategoryColor(ev.category);
       const dday = getDDayInfo(ev.startDate, ev.endDate, ev.isTBD);
       const durText = getDurationText(ev.startDate, ev.endDate, ev.isTBD);
@@ -2432,12 +2568,13 @@
         const isNew = isNewSchedule(ev);
         const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
         return `
-          <div data-event-id="${ev.id}" class="host-ev-item bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition">
+          <div data-event-id="${ev.id}" class="host-ev-item relative bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition">
+            ${renderHeartBtnHtml(ev.id, 'card')}
             ${ev.imageUrl
               ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
               : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
             }
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 pr-8">
               <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                 ${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true })}
                 ${capBadge}
@@ -2451,6 +2588,14 @@
           </div>
         `;
       }).join('');
+
+      list.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.favId);
+          openHostModal(hostName);
+        });
+      });
 
       list.querySelectorAll('.host-ev-item').forEach(el => {
         el.addEventListener('click', () => {
@@ -2487,12 +2632,13 @@
           const isNew = isNewSchedule(ev);
           const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-slate-200';
           return `
-            <div data-event-id="${ev.id}" class="day-modal-item bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+            <div data-event-id="${ev.id}" class="day-modal-item relative bg-white rounded-2xl border ${cardBorder} hover:border-sky-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+              ${renderHeartBtnHtml(ev.id, 'card')}
               ${ev.imageUrl
                 ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-14 h-14 rounded-xl object-cover shrink-0" />`
                 : `<div class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
               }
-              <div class="min-w-0 flex-1">
+              <div class="min-w-0 flex-1 pr-8">
                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                   ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
                   ${capBadge}
@@ -2509,6 +2655,14 @@
             </div>
           `;
         }).join('');
+
+        body.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(btn.dataset.favId);
+            openDayListModal(dateStr);
+          });
+        });
 
         body.querySelectorAll('.day-modal-host').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -2528,6 +2682,92 @@
       }
 
       document.getElementById('day-list-modal').classList.remove('hidden');
+    }
+
+    function renderFavoritesModalList() {
+      const favEvents = getPublicSchedules()
+        .filter(ev => isFavorite(ev.id))
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      const titleEl = document.getElementById('favorites-modal-title');
+      if (titleEl) {
+        titleEl.innerHTML = `<span>❤️ 내 관심일정 모아보기</span> <span class="text-sm font-mono bg-white/20 px-2.5 py-0.5 rounded-full">${favEvents.length}건</span>`;
+      }
+
+      const list = document.getElementById('favorites-modal-list');
+      if (!list) return;
+
+      if (favEvents.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-14 space-y-2">
+            <div class="text-4xl">🤍</div>
+            <div class="text-base font-extrabold text-slate-700">아직 찜한 관심일정이 없습니다.</div>
+            <p class="text-xs text-slate-500">관심 있는 여행이나 모임 우측 상단의 하트(🤍)를 눌러 모아보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = favEvents.map(ev => {
+        const color = getCategoryColor(ev.category);
+        const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
+        const durationBadge = getDurationBadgeHtml(ev);
+        const capBadge = getCapacityBadgeHtml(ev, true);
+        const urgent = isUrgentClosingSoon(ev);
+        const isNew = isNewSchedule(ev);
+        const cardBorder = urgent ? 'border-rose-300' : isNew ? 'border-violet-300' : 'border-rose-200/80';
+        return `
+          <div data-event-id="${ev.id}" class="fav-modal-item relative bg-white rounded-2xl border ${cardBorder} hover:border-rose-400 p-4 flex items-center gap-3.5 cursor-pointer transition shadow-xs">
+            ${renderHeartBtnHtml(ev.id, 'card')}
+            ${ev.imageUrl
+              ? `<img src="${escapeHtml(ev.imageUrl)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />`
+              : `<div class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-white text-sm font-extrabold" style="background-color:${color}">${escapeHtml(ev.category.slice(0, 2))}</div>`
+            }
+            <div class="min-w-0 flex-1 pr-8">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true })}
+                ${capBadge}
+              </div>
+              <div class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-mono font-extrabold text-sky-800">📅 ${dateLabel}</span>
+                  ${durationBadge}
+                </div>
+                <button data-host="${escapeHtml(ev.host)}" class="fav-modal-host text-xs font-extrabold text-sky-700 hover:underline">👤 ${escapeHtml(ev.host)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.favId);
+        });
+      });
+
+      list.querySelectorAll('.fav-modal-host').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.getElementById('favorites-modal').classList.add('hidden');
+          openHostModal(btn.dataset.host);
+        });
+      });
+
+      list.querySelectorAll('.fav-modal-item').forEach(el => {
+        el.addEventListener('click', () => {
+          document.getElementById('favorites-modal').classList.add('hidden');
+          const ev = state.schedules.find(s => s.id === el.dataset.eventId);
+          if (ev) openDetailModal(ev);
+        });
+      });
+    }
+
+    function openFavoritesModal() {
+      renderFavoritesModalList();
+      document.getElementById('favorites-modal').classList.remove('hidden');
     }
 
     // =========================================================================
@@ -3019,12 +3259,12 @@
       bindModalClose('detail-modal', 'detail-close-btn');
       bindModalClose('host-modal', 'host-close-btn');
       bindModalClose('day-list-modal', 'day-list-close-btn');
+      bindModalClose('favorites-modal', 'favorites-close-btn');
       bindModalClose('pin-modal', 'pin-close-btn');
       bindModalClose('admin-modal', 'admin-close-btn');
 
-      // Confirm Modal
-      document.getElementById('confirm-cancel').addEventListener('click', () => {
-        document.getElementById('confirm-modal').classList.add('hidden');
+      // Open Favorites Modal
+      document.getElementById('open-favorites-btn').addEventListener('click', openFavoritesModal);
         state.confirmCallback = null;
       });
       document.getElementById('confirm-ok').addEventListener('click', async () => {
