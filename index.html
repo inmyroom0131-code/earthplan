@@ -622,27 +622,23 @@
                   <span id="f-image-filename" class="text-[11px] font-semibold text-sky-700 truncate max-w-[200px]"></span>
                 </div>
                 <div class="space-y-2">
-                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <button
-                      type="button"
-                      id="f-image-picker-btn"
-                      class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-xs transition shrink-0 cursor-pointer"
-                    >
-                      📷 갤러리 / 파일 앱 열기
-                    </button>
-                    <input
-                      id="f-image-file"
-                      type="file"
-                      class="block w-full text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2 cursor-pointer"
-                    />
-                  </div>
+                  <!-- 모바일 갤러리 직접 호출용 네이티브 파일 입력 (JS 간접 호출 제거, accept="image/*" 명시) -->
+                  <input
+                    id="f-image-file"
+                    type="file"
+                    accept="image/*"
+                    class="block w-full text-xs sm:text-sm text-slate-600 bg-sky-50/70 border-2 border-dashed border-sky-300 rounded-xl p-2.5 cursor-pointer file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs sm:file:text-sm file:font-extrabold file:bg-sky-600 file:text-white hover:file:bg-sky-700"
+                  />
+                  <p class="text-[11px] text-slate-400 leading-snug">
+                    💡 모바일에서 갤러리가 안 열리면 카카오톡·네이버 인앱 브라우저 대신 <strong>Chrome / Safari / 삼성 인터넷</strong>으로 열어주세요.
+                  </p>
                   <input id="f-image-url" type="text" placeholder="또는 이미지 URL 직접 입력 (https://...)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
                 </div>
                 <div id="f-image-preview-wrap" class="hidden pt-1">
                   <div class="flex items-center gap-3">
                     <img id="f-image-preview" src="" alt="미리보기" class="w-16 h-16 object-cover rounded-xl border border-slate-200 bg-slate-50" />
                     <div class="flex flex-col gap-1">
-                      <span class="text-[11px] text-slate-500">다른 사진으로 바꾸려면 위 버튼을 눌러 새 사진을 선택하세요.</span>
+                      <span class="text-[11px] text-slate-500">다른 사진으로 바꾸려면 위의 <strong>파일 선택</strong>을 눌러 새 사진을 골라주세요.</span>
                       <div>
                         <button type="button" id="f-image-remove" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 cursor-pointer">🗑️ 이미지 삭제</button>
                       </div>
@@ -1249,29 +1245,6 @@
         filenameEl.textContent = '';
         showToast('이미지 처리 중 오류가 발생했습니다. 다른 사진으로 시도해 주세요.', 'warn');
       }
-    }
-
-    function openExternalFilePicker() {
-      // 팝업(모달) 바깥 body 최상단에 새 파일 입력 요소를 생성해 호출 (모달 내부 제약 우회)
-      const tempInput = document.createElement('input');
-      tempInput.type = 'file';
-      tempInput.style.position = 'fixed';
-      tempInput.style.top = '-9999px';
-      tempInput.style.left = '-9999px';
-      document.body.appendChild(tempInput);
-
-      const cleanup = () => {
-        if (tempInput.parentNode) tempInput.parentNode.removeChild(tempInput);
-      };
-
-      tempInput.addEventListener('change', async () => {
-        const file = tempInput.files?.[0];
-        cleanup();
-        if (file) await handleSelectedImageFile(file);
-      }, { once: true });
-
-      tempInput.addEventListener('cancel', cleanup, { once: true });
-      tempInput.click();
     }
 
     function getPublicSchedules() {
@@ -2720,14 +2693,12 @@
       document.getElementById('f-tbd').addEventListener('change', updateFormDurationPreview);
       document.getElementById('f-location-url').addEventListener('input', updateLocationUrlPreview);
 
-      document.getElementById('f-image-picker-btn').addEventListener('click', () => {
-        openExternalFilePicker();
-      });
-
       document.getElementById('f-image-file').addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
+        const input = e.target;
+        const file = input.files?.[0];
         if (!file) return;
         await handleSelectedImageFile(file);
+        input.value = '';
       });
 
       document.getElementById('f-image-url').addEventListener('input', (e) => {
