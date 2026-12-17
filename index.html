@@ -1998,6 +1998,7 @@
         const color = getCategoryColor(ev.category);
         const dateLabel = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, false);
         const durationBadge = getDurationBadgeHtml(ev);
+        const locationHtml = renderLocationHtml(ev, true);
         const capBadge = getCapacityBadgeHtml(ev, true);
         const urgent = isUrgentClosingSoon(ev);
         const isNew = isNewSchedule(ev);
@@ -2024,15 +2025,15 @@
                   <h3 class="text-[15px] sm:text-base font-extrabold ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900 group-hover:text-teal-700'} line-clamp-2 leading-snug">${escapeHtml(ev.title)}</h3>
                 </div>
               </div>
-              <!-- Prominent Date + Day of Week + Duration right below title -->
-              <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-100 flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 text-sm sm:text-[15px] font-mono font-extrabold text-sky-900 min-w-0">
+              <!-- Prominent Date + Day of Week + Duration + Location (1 line when short, wraps when long) -->
+              <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-100 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                <div class="flex items-center gap-1 text-sm sm:text-[15px] font-mono font-extrabold text-sky-900 whitespace-nowrap">
                   <span class="text-xs">📅</span>
-                  <span class="truncate">${dateLabel}</span>
+                  <span>${dateLabel}</span>
                 </div>
                 ${durationBadge}
+                ${locationHtml}
               </div>
-              ${renderLocationHtml(ev, true) ? `<div class="mt-2 flex items-center">${renderLocationHtml(ev, true)}</div>` : ''}
             </div>
             <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
               <div class="flex items-center gap-1.5 min-w-0">
