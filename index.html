@@ -77,6 +77,19 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .ui-badge-xs {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.12rem 0.36rem;
+      border-radius: 9999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     /* Blinking Urgent Badge (D-7 이하 모집중) */
     @keyframes urgentPulse {
@@ -1105,8 +1118,8 @@
     }
 
     function renderUnifiedBadgeRow(ev, opts = {}) {
-      const { showCategory = true, showDDay = true, showPinned = false, small = false } = opts;
-      const cls = small ? 'ui-badge-sm' : 'ui-badge';
+      const { showCategory = true, showDDay = true, showPinned = false, small = false, compact = false } = opts;
+      const cls = compact ? 'ui-badge-xs' : (small ? 'ui-badge-sm' : 'ui-badge');
       const parts = [];
       if (showPinned && ev.isPinned) {
         parts.push(`<span class="${cls} bg-teal-100 text-teal-800">📌 주요</span>`);
@@ -1126,7 +1139,10 @@
         const dday = getDDayInfo(ev);
         parts.push(`<span class="${cls} ${dday.cls} font-mono">${dday.text}</span>`);
       }
-      return `<div class="flex flex-wrap items-center gap-1">${parts.join('')}</div>`;
+      const wrapCls = compact
+        ? 'flex flex-nowrap items-center gap-1 overflow-hidden h-[22px]'
+        : 'flex flex-wrap items-center gap-1';
+      return `<div class="${wrapCls}">${parts.join('')}</div>`;
     }
 
     function renderLocationHtml(ev, compact = false) {
@@ -1515,8 +1531,8 @@
 
             <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
               <div class="space-y-2">
-                <div class="pr-8">${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true, small: true })}</div>
-                <h3 class="text-sm sm:text-base font-black text-slate-900 leading-snug line-clamp-2 group-hover:text-sky-700 transition">
+                <div class="${ev.imageUrl ? '' : 'pr-9'}">${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true, compact: true })}</div>
+                <h3 class="text-sm sm:text-[15px] font-black text-slate-900 leading-snug line-clamp-2 sm:min-h-[2.45rem] group-hover:text-sky-700 transition">
                   ${escapeHtml(ev.title)}
                 </h3>
                 <!-- 날짜 + 기간 + 장소 (기본 1줄, 길면 자연스럽게 2줄) -->
