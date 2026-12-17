@@ -118,6 +118,14 @@
       border-left-style: solid;
       user-select: none;
     }
+    @media (max-width: 639px) {
+      .month-event-bar {
+        height: 34px;
+        border-radius: 0.375rem;
+        padding: 2px 3px;
+        border-left-width: 3px;
+      }
+    }
     .month-event-bar:hover {
       transform: translateY(-1px);
       box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.22);
@@ -330,24 +338,22 @@
       </div>
 
       <!-- MONTH VIEW -->
-      <div id="view-month" class="p-3 sm:p-5">
-        <div class="overflow-x-auto pb-1">
-          <div class="min-w-[680px]">
-            <!-- Weekday Headers -->
-            <div class="grid grid-cols-7 border border-slate-200 rounded-t-2xl bg-slate-50 overflow-hidden">
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-rose-600">일</div>
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-slate-700">월</div>
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-slate-700">화</div>
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-slate-700">수</div>
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-slate-700">목</div>
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-slate-700">금</div>
-              <div class="py-2.5 text-center text-xs sm:text-sm font-extrabold text-sky-600">토</div>
-            </div>
+      <div id="view-month" class="p-2 sm:p-5">
+        <div class="w-full">
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 border border-slate-200 rounded-t-2xl bg-slate-50 overflow-hidden">
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-rose-600">일</div>
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-slate-700">월</div>
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-slate-700">화</div>
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-slate-700">수</div>
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-slate-700">목</div>
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-slate-700">금</div>
+            <div class="py-2 sm:py-2.5 text-center text-[11px] sm:text-sm font-extrabold text-sky-600">토</div>
+          </div>
 
-            <!-- Calendar Weeks Container -->
-            <div id="month-grid" class="border-x border-b border-slate-200 rounded-b-2xl overflow-hidden divide-y divide-slate-200 bg-white">
-              <!-- Populated dynamically -->
-            </div>
+          <!-- Calendar Weeks Container -->
+          <div id="month-grid" class="border-x border-b border-slate-200 rounded-b-2xl overflow-hidden divide-y divide-slate-200 bg-white">
+            <!-- Populated dynamically -->
           </div>
         </div>
 
@@ -436,27 +442,27 @@
   </div>
 
   <!-- ==================== 5. DETAIL MODAL ==================== -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto relative">
-      <div id="detail-image-wrap" class="hidden relative h-52 bg-slate-100">
-        <img id="detail-image" src="" alt="" class="w-full h-full object-cover" />
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden relative">
+      <!-- 상단 고정 헤더 (닫기 X 버튼 상단 배치) -->
+      <div class="px-4 sm:px-5 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-xs sm:text-sm font-extrabold text-slate-600">📌 일정 상세 정보</span>
+        <div class="flex items-center gap-2">
+          <button id="detail-fav-btn" type="button" class="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center justify-center text-base transition cursor-pointer" title="관심일정">🤍</button>
+          <button id="detail-close-btn" type="button" aria-label="팝업 닫기" class="w-9 h-9 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-sm font-black flex items-center justify-center shadow-sm transition cursor-pointer">✕</button>
+        </div>
       </div>
 
-      <div class="p-5 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div id="detail-badges" class="flex flex-wrap items-center gap-1.5"></div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="detail-fav-btn" type="button" class="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-lg transition cursor-pointer" title="관심일정">🤍</button>
-            <button id="detail-close-btn" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
-          </div>
+      <!-- 스크롤 가능한 상세 본문 -->
+      <div id="detail-scroll-body" class="overflow-y-auto flex-1">
+        <div id="detail-image-wrap" class="hidden bg-slate-100 flex items-center justify-center">
+          <img id="detail-image" src="" alt="" class="w-full h-auto max-h-[55vh] sm:max-h-[380px] object-contain" />
         </div>
 
-        <h3 id="detail-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug"></h3>
+        <div class="p-4 sm:p-6 space-y-4">
+          <div id="detail-badges" class="flex flex-wrap items-center gap-1.5"></div>
 
-        <div class="bg-slate-50 rounded-2xl p-4 space-y-2.5 border border-slate-100 text-sm">
-          <div class="flex items-start gap-2.5">
-            <span class="text-slate-400 font-bold w-16 shrink-0">일정</span>
-            <div class="font-extrabold text-sky-800 flex flex-wrap items-center gap-1.5">
+          <h3 id="detail-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug"></h3>
               <span id="detail-date"></span>
               <span id="detail-duration"></span>
             </div>
@@ -478,10 +484,10 @@
             <span id="detail-capacity" class="font-bold text-slate-700"></span>
           </div>
         </div>
-
-        <div id="detail-notes-wrap" class="hidden bg-sky-50/60 border border-sky-100 rounded-2xl p-4">
-          <div class="text-xs font-extrabold text-sky-800 mb-1">📝 상세 안내 / 메모</div>
-          <div id="detail-notes" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
+          <div id="detail-notes-wrap" class="hidden bg-sky-50/60 border border-sky-100 rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-sky-800 mb-1">📝 상세 안내 / 메모</div>
+            <div id="detail-notes" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -626,10 +632,7 @@
                   <input id="f-tbd" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
                   <span class="text-xs font-bold text-slate-700">날짜 미정 (월만 확정)</span>
                 </label>
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input id="f-pinned" type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
-                  <span class="text-xs font-bold text-teal-700">📌 주요 일정 상단 고정 (최대 8개)</span>
-                </label>
+                <span class="text-[11px] font-semibold text-teal-700">📌 주요 일정 상단 고정(최대 8개)은 <strong>기존 일정 관리</strong> 탭에서 체크 후 저장할 수 있습니다.</span>
               </div>
 
               <div class="sm:col-span-2 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
@@ -716,8 +719,27 @@
               <h4 class="text-sm font-extrabold text-slate-800">
                 📋 일정 목록 (<span id="admin-schedule-filtered-count">0</span> / 전체 <span id="admin-schedule-count">0</span>건)
               </h4>
+              <span class="text-[11px] font-bold text-teal-700">📌 왼쪽 체크박스로 주요 일정(최대 8개) 선택</span>
             </div>
             <div id="admin-schedule-list" class="space-y-2"></div>
+          </div>
+
+          <!-- 하단 주요 일정 일괄 저장 바 -->
+          <div id="admin-pinned-save-bar" class="sticky bottom-0 z-10 bg-white/95 backdrop-blur-xs border-2 border-teal-200 rounded-2xl p-3.5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold font-mono">
+                📌 주요 일정 선택: <span id="admin-pinned-draft-count">0</span> / 8
+              </span>
+              <span id="admin-pinned-dirty-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">저장 전 변경사항 있음</span>
+            </div>
+            <div class="flex items-center gap-2 justify-end">
+              <button type="button" id="admin-pinned-reset-btn" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                변경 취소
+              </button>
+              <button type="button" id="admin-pinned-save-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+                📌 주요 일정 저장
+              </button>
+            </div>
           </div>
         </div>
 
@@ -948,6 +970,8 @@
       adminStatusFilter: 'ALL',
       adminCategoryFilter: 'ALL',
       adminSort: 'date_asc',
+      adminDraftPinnedIds: [],
+      adminPinnedDirty: false,
       // Stats state
       statsPeriodType: 'year',
       statsYear: 'ALL',
@@ -1471,6 +1495,9 @@
       renderSearchResults();
       renderCalendar();
       renderLegend();
+      if (!state.adminPinnedDirty) {
+        syncDraftPinnedFromSchedules();
+      }
       if (!document.getElementById('admin-modal').classList.contains('hidden')) {
         renderAdminCategoryOptions();
         renderAdminLists();
@@ -1478,6 +1505,21 @@
           renderAdminStats();
         }
       }
+    }
+
+    function syncDraftPinnedFromSchedules() {
+      state.adminDraftPinnedIds = state.schedules
+        .filter(s => s.isPinned && s.status !== '취소')
+        .map(s => s.id);
+    }
+
+    function updatePinnedSaveBarUI() {
+      const countEl = document.getElementById('admin-pinned-draft-count');
+      const dirtyBadge = document.getElementById('admin-pinned-dirty-badge');
+      const resetBtn = document.getElementById('admin-pinned-reset-btn');
+      if (countEl) countEl.textContent = state.adminDraftPinnedIds.length;
+      if (dirtyBadge) dirtyBadge.classList.toggle('hidden', !state.adminPinnedDirty);
+      if (resetBtn) resetBtn.classList.toggle('hidden', !state.adminPinnedDirty);
     }
 
     function renderHeaderStats() {
@@ -1696,9 +1738,10 @@
       }
 
       const MAX_LANES = 4;
-      const HEADER_H = 34;
-      const LANE_H = 44;
-      const LANE_GAP = 4;
+      const isMobile = window.innerWidth < 640;
+      const HEADER_H = isMobile ? 26 : 34;
+      const LANE_H = isMobile ? 34 : 44;
+      const LANE_GAP = isMobile ? 3 : 4;
       const LANE_STEP = LANE_H + LANE_GAP;
 
       const gridEl = document.getElementById('month-grid');
@@ -1755,7 +1798,10 @@
 
         const usedLanes = laneOccupancy.length;
         const hasOverflow = overflowCountByCol.some(n => n > 0);
-        const weekHeight = Math.max(110, HEADER_H + Math.max(usedLanes, 1) * LANE_STEP + (hasOverflow ? 28 : 10));
+        const weekHeight = Math.max(
+          isMobile ? 84 : 110,
+          HEADER_H + Math.max(usedLanes, 1) * LANE_STEP + (hasOverflow ? (isMobile ? 22 : 28) : 8)
+        );
 
         // Background 7 day columns
         const bgCells = weekDays.map((d, colIdx) => {
@@ -1765,8 +1811,8 @@
           const dayColor = colIdx === 0 ? 'text-rose-600' : colIdx === 6 ? 'text-sky-600' : 'text-slate-700';
 
           return `
-            <div data-day-ymd="${ymd}" class="day-cell-header relative border-r last:border-r-0 border-slate-100 p-1.5 ${isCurMonth ? 'bg-white' : 'bg-slate-50/70'} ${isToday ? 'bg-sky-50/40' : ''}">
-              <button type="button" data-open-day="${ymd}" class="open-day-btn inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+            <div data-day-ymd="${ymd}" class="day-cell-header relative border-r last:border-r-0 border-slate-100 p-1 sm:p-1.5 ${isCurMonth ? 'bg-white' : 'bg-slate-50/70'} ${isToday ? 'bg-sky-50/40' : ''}">
+              <button type="button" data-open-day="${ymd}" class="open-day-btn inline-flex items-center gap-1 px-1 sm:px-1.5 py-0.5 rounded-md sm:rounded-lg text-[11px] sm:text-sm font-extrabold transition cursor-pointer ${
                 isToday
                   ? 'bg-sky-600 text-white shadow-xs'
                   : isCurMonth
@@ -1780,6 +1826,7 @@
         }).join('');
 
         // Foreground event bars (ONLY 제목, 장소, 기간!)
+        const barInset = isMobile ? 1.5 : 3;
         const barsHtml = placements.map(({ ev, startCol, endCol, lane }) => {
           const span = endCol - startCol + 1;
           const col = getCategoryColor(ev.category);
@@ -1798,26 +1845,26 @@
               data-hover-id="${ev.id}"
               class="month-event-bar"
               style="
-                left: calc(${leftPct}% + 3px);
-                width: calc(${widthPct}% - 6px);
+                left: calc(${leftPct}% + ${barInset}px);
+                width: calc(${widthPct}% - ${barInset * 2}px);
                 top: ${topPx}px;
                 background-color: ${bgTint};
                 border-left-color: ${col};
               "
             >
               <!-- 1줄: 제목 -->
-              <div class="text-xs font-black leading-tight truncate ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'}">
+              <div class="text-[10px] sm:text-xs font-black leading-tight truncate ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'}">
                 ${escapeHtml(ev.title)}
               </div>
               <!-- 2줄: 기간 + 장소 -->
-              <div class="flex items-center gap-1.5 mt-0.5 min-w-0 text-[10px] leading-tight">
-                <span class="shrink-0 font-extrabold px-1.5 py-0.2 rounded bg-white/85 text-slate-800 border border-slate-200/80">
+              <div class="flex items-center gap-0.5 sm:gap-1.5 mt-0.5 min-w-0 text-[8.5px] sm:text-[10px] leading-tight">
+                <span class="shrink-0 font-extrabold px-1 sm:px-1.5 py-0 rounded bg-white/85 text-slate-800 border border-slate-200/80">
                   ${escapeHtml(durationLabel)}
                 </span>
                 ${locName ? (
                   locUrl
-                    ? `<a href="${escapeHtml(locUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="truncate font-bold text-emerald-800 hover:underline">📍 ${escapeHtml(locName)}</a>`
-                    : `<span class="truncate font-bold text-slate-600">📍 ${escapeHtml(locName)}</span>`
+                    ? `<a href="${escapeHtml(locUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="truncate font-bold text-emerald-800 hover:underline">📍${escapeHtml(locName)}</a>`
+                    : `<span class="truncate font-bold text-slate-600">📍${escapeHtml(locName)}</span>`
                 ) : ''}
               </div>
             </div>
@@ -1834,10 +1881,10 @@
             <button
               type="button"
               data-open-day="${ymd}"
-              class="open-day-btn absolute z-20 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-sky-700 text-white text-[10px] font-extrabold shadow-xs transition cursor-pointer"
-              style="left: calc(${leftPct}% + 4px); top: ${topPx}px;"
+              class="open-day-btn absolute z-20 px-1 sm:px-2 py-0.5 rounded-md bg-slate-800 hover:bg-sky-700 text-white text-[9px] sm:text-[10px] font-extrabold shadow-xs transition cursor-pointer whitespace-nowrap"
+              style="left: calc(${leftPct}% + ${barInset}px); top: ${topPx}px;"
             >
-              +${cnt}건 더보기
+              +${cnt}<span class="hidden sm:inline">건 더보기</span><span class="sm:hidden">건</span>
             </button>
           `;
         }).join('');
@@ -2134,6 +2181,8 @@
       }
 
       updateDetailFavButton(ev.id);
+      const scrollBody = document.getElementById('detail-scroll-body');
+      if (scrollBody) scrollBody.scrollTop = 0;
       document.getElementById('detail-modal').classList.remove('hidden');
     }
 
@@ -2302,30 +2351,74 @@
 
       document.getElementById('admin-schedule-count').textContent = state.schedules.length;
       document.getElementById('admin-schedule-filtered-count').textContent = filtered.length;
+      updatePinnedSaveBarUI();
 
       const listEl = document.getElementById('admin-schedule-list');
       if (!filtered.length) {
         listEl.innerHTML = `<div class="text-center py-10 text-xs sm:text-sm text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">조건에 맞는 일정이 없습니다.</div>`;
       } else {
-        listEl.innerHTML = filtered.map(ev => `
-          <div class="bg-white border border-slate-200 hover:border-sky-300 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
-            <div class="min-w-0 flex-1 space-y-1">
-              ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: false, showPinned: true, small: true })}
-              <div class="text-sm font-extrabold ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHtml(ev.title)}</div>
-              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono">
-                <span>📅 ${formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true)}</span>
-                ${getDurationBadgeHtml(ev)}
-                <span>👤 ${escapeHtml(ev.host)}</span>
-                <span>👥 ${escapeHtml(formatCapacity(ev.capacity))}</span>
-                ${renderLocationHtml(ev, true)}
+        listEl.innerHTML = filtered.map(ev => {
+          const isChecked = state.adminDraftPinnedIds.includes(ev.id);
+          const isCancelled = ev.status === '취소';
+          return `
+          <div class="bg-white border ${isChecked ? 'border-teal-400 bg-teal-50/20' : 'border-slate-200'} hover:border-sky-300 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <label class="inline-flex items-center gap-1.5 px-2 py-1.5 mt-0.5 rounded-lg border shrink-0 transition ${
+                isCancelled
+                  ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
+                  : isChecked
+                    ? 'bg-teal-50 border-teal-400 text-teal-800 cursor-pointer'
+                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-teal-300 cursor-pointer'
+              }" title="${isCancelled ? '취소된 일정은 주요 일정으로 지정할 수 없습니다.' : '주요 일정 상단 고정 선택'}">
+                <input
+                  type="checkbox"
+                  data-pin-id="${ev.id}"
+                  class="admin-pin-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer"
+                  ${isChecked ? 'checked' : ''}
+                  ${isCancelled ? 'disabled' : ''}
+                />
+                <span class="text-[11px] font-extrabold whitespace-nowrap">📌 주요</span>
+              </label>
+
+              <div class="min-w-0 flex-1 space-y-1">
+                ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: false, showPinned: true, small: true })}
+                <div class="text-sm font-extrabold ${isCancelled ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHtml(ev.title)}</div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono">
+                  <span>📅 ${formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true)}</span>
+                  ${getDurationBadgeHtml(ev)}
+                  <span>👤 ${escapeHtml(ev.host)}</span>
+                  <span>👥 ${escapeHtml(formatCapacity(ev.capacity))}</span>
+                  ${renderLocationHtml(ev, true)}
+                </div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0 pl-10 sm:pl-0">
               <button type="button" data-edit-id="${ev.id}" class="admin-edit-btn px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold cursor-pointer">수정</button>
               <button type="button" data-del-id="${ev.id}" class="admin-del-btn px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">삭제</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
+
+        listEl.querySelectorAll('.admin-pin-checkbox').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            const id = e.target.dataset.pinId;
+            if (e.target.checked) {
+              if (!state.adminDraftPinnedIds.includes(id)) {
+                if (state.adminDraftPinnedIds.length >= MAX_PINNED) {
+                  e.target.checked = false;
+                  showToast(`주요 일정은 최대 ${MAX_PINNED}개까지 선택할 수 있습니다.`, 'warn');
+                  return;
+                }
+                state.adminDraftPinnedIds.push(id);
+              }
+            } else {
+              state.adminDraftPinnedIds = state.adminDraftPinnedIds.filter(x => x !== id);
+            }
+            state.adminPinnedDirty = true;
+            renderAdminLists();
+          });
+        });
 
         listEl.querySelectorAll('.admin-edit-btn').forEach(btn => {
           btn.addEventListener('click', () => populateScheduleFormForEdit(btn.dataset.editId));
@@ -2402,7 +2495,6 @@
       document.getElementById('f-end-date').value = ev.endDate || ev.startDate || '';
       document.getElementById('f-end-time').value = ev.endTime || '18:00';
       document.getElementById('f-tbd').checked = !!ev.isTBD;
-      document.getElementById('f-pinned').checked = !!ev.isPinned;
       document.getElementById('f-notes').value = ev.notes || '';
       document.getElementById('f-image-file').value = '';
       document.getElementById('f-image-filename').textContent = '';
@@ -2660,6 +2752,8 @@
       // Admin Open & PIN
       document.getElementById('open-admin-btn').addEventListener('click', () => {
         if (state.isAdminAuthenticated) {
+          state.adminPinnedDirty = false;
+          syncDraftPinnedFromSchedules();
           renderAdminCategoryOptions();
           renderAdminLists();
           document.getElementById('admin-modal').classList.remove('hidden');
@@ -2675,6 +2769,8 @@
         e.preventDefault();
         if (document.getElementById('pin-input').value.trim() === ADMIN_PIN) {
           state.isAdminAuthenticated = true;
+          state.adminPinnedDirty = false;
+          syncDraftPinnedFromSchedules();
           document.getElementById('pin-modal').classList.add('hidden');
           renderAdminCategoryOptions();
           renderAdminLists();
@@ -2684,6 +2780,43 @@
         }
       });
       document.getElementById('admin-close-btn').addEventListener('click', () => document.getElementById('admin-modal').classList.add('hidden'));
+
+      // Admin Pinned Batch Save & Reset
+      document.getElementById('admin-pinned-reset-btn').addEventListener('click', () => {
+        state.adminPinnedDirty = false;
+        syncDraftPinnedFromSchedules();
+        renderAdminLists();
+        showToast('주요 일정 선택 변경을 취소했습니다.');
+      });
+
+      document.getElementById('admin-pinned-save-btn').addEventListener('click', async () => {
+        const saveBtn = document.getElementById('admin-pinned-save-btn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = '저장 중...';
+        try {
+          const selectedSet = new Set(state.adminDraftPinnedIds);
+          const changedItems = state.schedules.filter(ev => {
+            const nextPinned = ev.status !== '취소' && selectedSet.has(ev.id);
+            return !!ev.isPinned !== nextPinned;
+          });
+
+          for (const ev of changedItems) {
+            const nextPinned = ev.status !== '취소' && selectedSet.has(ev.id);
+            await saveScheduleToDB({ ...ev, isPinned: nextPinned });
+          }
+
+          state.adminPinnedDirty = false;
+          syncDraftPinnedFromSchedules();
+          renderAll();
+          showToast(`주요 일정 ${selectedSet.size}개가 저장되었습니다.`);
+        } catch (err) {
+          console.error('Pinned save error:', err);
+          showToast('주요 일정 저장 중 오류가 발생했습니다.', 'warn');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '📌 주요 일정 저장';
+        }
+      });
 
       // Admin Tabs
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -2757,15 +2890,6 @@
         const editId = document.getElementById('edit-schedule-id').value;
         const existing = editId ? state.schedules.find(s => s.id === editId) : null;
 
-        const isPinned = document.getElementById('f-pinned').checked;
-        if (isPinned) {
-          const otherPinnedCount = state.schedules.filter(s => s.isPinned && s.id !== editId && s.status !== '취소').length;
-          if (otherPinnedCount >= MAX_PINNED) {
-            showToast(`주요 일정 상단 고정은 최대 ${MAX_PINNED}개까지 가능합니다.`, 'warn');
-            return;
-          }
-        }
-
         const startDate = document.getElementById('f-start-date').value;
         const endDate = document.getElementById('f-end-date').value || startDate;
         if (endDate < startDate) {
@@ -2773,6 +2897,7 @@
           return;
         }
 
+        const nextStatus = document.getElementById('f-status').value;
         const item = {
           id: editId || `ev-${Date.now()}`,
           title: document.getElementById('f-title').value.trim(),
@@ -2780,14 +2905,14 @@
           capacity: document.getElementById('f-capacity').value.trim(),
           locationName: document.getElementById('f-location-name').value.trim(),
           locationUrl: normalizeExternalUrl(document.getElementById('f-location-url').value),
-          status: document.getElementById('f-status').value,
+          status: nextStatus,
           category: document.getElementById('f-category').value,
           startDate,
           startTime: document.getElementById('f-start-time').value || '09:00',
           endDate,
           endTime: document.getElementById('f-end-time').value || '18:00',
           isTBD: document.getElementById('f-tbd').checked,
-          isPinned,
+          isPinned: nextStatus === '취소' ? false : (existing ? !!existing.isPinned : false),
           imageUrl: state.uploadedImageBase64 || normalizeExternalUrl(document.getElementById('f-image-url').value),
           notes: document.getElementById('f-notes').value.trim(),
           createdAt: existing?.createdAt || (editId ? '' : new Date().toISOString())
@@ -2880,6 +3005,15 @@
       });
       document.getElementById('stats-custom-start').addEventListener('change', (e) => { state.statsCustomStart = e.target.value; renderAdminStats(); });
       document.getElementById('stats-custom-end').addEventListener('change', (e) => { state.statsCustomEnd = e.target.value; renderAdminStats(); });
+
+      // Responsive re-render on screen resize / orientation change
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.view === 'month') renderMonthView();
+        }, 120);
+      });
     }
 
     // Boot
