@@ -617,14 +617,26 @@
               </div>
 
               <div class="sm:col-span-2 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-                <label class="block text-xs font-bold text-slate-700">대표 이미지 등록 (1개)</label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="f-image-file" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
-                  <input id="f-image-url" type="text" placeholder="또는 이미지 URL 직접 입력 (https://...)" class="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <div class="flex items-center justify-between gap-2">
+                  <label class="block text-xs font-bold text-slate-700">대표 이미지 등록 (1개)</label>
+                  <span id="f-image-filename" class="text-[11px] font-semibold text-sky-700 truncate max-w-[200px]"></span>
                 </div>
-                <div id="f-image-preview-wrap" class="hidden flex items-center gap-3 pt-1">
-                  <img id="f-image-preview" src="" alt="미리보기" class="w-16 h-16 object-cover rounded-xl border border-slate-200" />
-                  <button type="button" id="f-image-remove" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 cursor-pointer">이미지 삭제</button>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="f-image-file" type="file" accept="image/*" class="hidden" />
+                  <button type="button" id="f-image-select-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold transition shrink-0 cursor-pointer">
+                    <span>📷</span>
+                    <span>이미지 파일 선택</span>
+                  </button>
+                  <input id="f-image-url" type="text" placeholder="또는 이미지 URL 직접 입력 (https://...)" class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div id="f-image-preview-wrap" class="hidden pt-1">
+                  <div class="flex items-center gap-3">
+                    <img id="f-image-preview" src="" alt="미리보기" class="w-16 h-16 object-cover rounded-xl border border-slate-200 bg-slate-50" />
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" id="f-image-change-btn" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100 cursor-pointer">🔄 사진 변경</button>
+                      <button type="button" id="f-image-remove" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 cursor-pointer">🗑️ 이미지 삭제</button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -2321,6 +2333,7 @@
       document.getElementById('f-pinned').checked = !!ev.isPinned;
       document.getElementById('f-notes').value = ev.notes || '';
       document.getElementById('f-image-file').value = '';
+      document.getElementById('f-image-filename').textContent = '';
       document.getElementById('f-image-url').value = ev.imageUrl && !ev.imageUrl.startsWith('data:') ? ev.imageUrl : '';
       state.uploadedImageBase64 = ev.imageUrl && ev.imageUrl.startsWith('data:') ? ev.imageUrl : '';
 
@@ -2328,6 +2341,7 @@
         document.getElementById('f-image-preview').src = ev.imageUrl;
         document.getElementById('f-image-preview-wrap').classList.remove('hidden');
       } else {
+        document.getElementById('f-image-preview').removeAttribute('src');
         document.getElementById('f-image-preview-wrap').classList.add('hidden');
       }
 
@@ -2344,6 +2358,9 @@
       document.getElementById('f-start-time').value = '09:00';
       document.getElementById('f-end-time').value = '18:00';
       state.uploadedImageBase64 = '';
+      document.getElementById('f-image-file').value = '';
+      document.getElementById('f-image-filename').textContent = '';
+      document.getElementById('f-image-preview').removeAttribute('src');
       document.getElementById('f-image-preview-wrap').classList.add('hidden');
       updateFormDurationPreview();
       updateLocationUrlPreview();
@@ -2630,6 +2647,15 @@
       document.getElementById('f-tbd').addEventListener('change', updateFormDurationPreview);
       document.getElementById('f-location-url').addEventListener('input', updateLocationUrlPreview);
 
+      const triggerImageFilePicker = () => {
+        const fileInput = document.getElementById('f-image-file');
+        fileInput.value = '';
+        fileInput.click();
+      };
+
+      document.getElementById('f-image-select-btn').addEventListener('click', triggerImageFilePicker);
+      document.getElementById('f-image-change-btn').addEventListener('click', triggerImageFilePicker);
+
       document.getElementById('f-image-file').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2637,10 +2663,14 @@
           const base64 = await compressImageFile(file);
           state.uploadedImageBase64 = base64;
           document.getElementById('f-image-url').value = '';
+          document.getElementById('f-image-filename').textContent = file.name;
           document.getElementById('f-image-preview').src = base64;
           document.getElementById('f-image-preview-wrap').classList.remove('hidden');
+          showToast('대표 이미지가 선택되었습니다.');
         } catch {
           showToast('이미지 처리 중 오류가 발생했습니다.', 'warn');
+        } finally {
+          e.target.value = '';
         }
       });
 
@@ -2648,9 +2678,11 @@
         const url = normalizeExternalUrl(e.target.value);
         if (url) {
           state.uploadedImageBase64 = '';
+          document.getElementById('f-image-filename').textContent = '';
           document.getElementById('f-image-preview').src = url;
           document.getElementById('f-image-preview-wrap').classList.remove('hidden');
         } else if (!state.uploadedImageBase64) {
+          document.getElementById('f-image-preview').removeAttribute('src');
           document.getElementById('f-image-preview-wrap').classList.add('hidden');
         }
       });
@@ -2659,7 +2691,10 @@
         state.uploadedImageBase64 = '';
         document.getElementById('f-image-file').value = '';
         document.getElementById('f-image-url').value = '';
+        document.getElementById('f-image-filename').textContent = '';
+        document.getElementById('f-image-preview').removeAttribute('src');
         document.getElementById('f-image-preview-wrap').classList.add('hidden');
+        showToast('이미지를 삭제했습니다. 새 사진을 선택해 주세요.');
       });
 
       document.getElementById('schedule-form-reset').addEventListener('click', resetScheduleForm);
