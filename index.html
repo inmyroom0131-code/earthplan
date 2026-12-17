@@ -422,8 +422,8 @@
 
   <!-- ==================== 4. HOVER PREVIEW POPOVER (No footer action hints) ==================== -->
   <div id="hover-preview" class="hidden bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-    <div id="hp-image-wrap" class="hidden w-full h-32 bg-slate-100 overflow-hidden">
-      <img id="hp-image" src="" alt="" class="w-full h-full object-cover" />
+    <div id="hp-image-wrap" class="hidden w-full h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden p-1">
+      <img id="hp-image" src="" alt="" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg" />
     </div>
     <div class="p-3.5 space-y-2">
       <div id="hp-badges" class="flex flex-wrap items-center gap-1"></div>
@@ -455,35 +455,41 @@
 
       <!-- 스크롤 가능한 상세 본문 -->
       <div id="detail-scroll-body" class="overflow-y-auto flex-1">
-        <div id="detail-image-wrap" class="hidden bg-slate-100 flex items-center justify-center">
-          <img id="detail-image" src="" alt="" class="w-full h-auto max-h-[55vh] sm:max-h-[380px] object-contain" />
+        <div id="detail-image-wrap" class="hidden w-full bg-slate-50 border-b border-slate-100 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
+          <img id="detail-image" src="" alt="" class="max-w-full max-h-[45vh] sm:max-h-[420px] w-auto h-auto object-contain rounded-xl" />
         </div>
 
         <div class="p-4 sm:p-6 space-y-4">
           <div id="detail-badges" class="flex flex-wrap items-center gap-1.5"></div>
 
           <h3 id="detail-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug"></h3>
-              <span id="detail-date"></span>
-              <span id="detail-duration"></span>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 space-y-2.5 text-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="text-slate-400 font-bold w-16 shrink-0">일정</span>
+              <div class="flex flex-wrap items-center gap-1.5 font-extrabold text-sky-900 font-mono">
+                <span id="detail-date"></span>
+                <span id="detail-duration"></span>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-slate-400 font-bold w-16 shrink-0">시간</span>
+              <span id="detail-time" class="font-mono font-semibold text-slate-700"></span>
+            </div>
+            <div id="detail-location-row" class="hidden flex items-start gap-2.5">
+              <span class="text-slate-400 font-bold w-16 shrink-0">장소</span>
+              <div id="detail-location" class="font-bold"></div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-slate-400 font-bold w-16 shrink-0">주최자</span>
+              <button id="detail-host-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 font-extrabold text-slate-800 text-xs transition cursor-pointer"></button>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-slate-400 font-bold w-16 shrink-0">모집인원</span>
+              <span id="detail-capacity" class="font-bold text-slate-700"></span>
             </div>
           </div>
-          <div class="flex items-start gap-2.5">
-            <span class="text-slate-400 font-bold w-16 shrink-0">시간</span>
-            <span id="detail-time" class="font-mono font-semibold text-slate-700"></span>
-          </div>
-          <div id="detail-location-row" class="hidden flex items-start gap-2.5">
-            <span class="text-slate-400 font-bold w-16 shrink-0">장소</span>
-            <div id="detail-location" class="font-bold"></div>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="text-slate-400 font-bold w-16 shrink-0">주최자</span>
-            <button id="detail-host-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:text-sky-700 font-extrabold text-slate-800 text-xs transition cursor-pointer"></button>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="text-slate-400 font-bold w-16 shrink-0">모집인원</span>
-            <span id="detail-capacity" class="font-bold text-slate-700"></span>
-          </div>
-        </div>
+
           <div id="detail-notes-wrap" class="hidden bg-sky-50/60 border border-sky-100 rounded-2xl p-4">
             <div class="text-xs font-extrabold text-sky-800 mb-1">📝 상세 안내 / 메모</div>
             <div id="detail-notes" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
@@ -651,7 +657,7 @@
                 </div>
                 <div id="f-image-preview-wrap" class="hidden pt-1">
                   <div class="flex items-center gap-3">
-                    <img id="f-image-preview" src="" alt="미리보기" class="w-16 h-16 object-cover rounded-xl border border-slate-200 bg-slate-50" />
+                    <img id="f-image-preview" src="" alt="미리보기" class="w-20 h-20 object-contain rounded-xl border border-slate-200 bg-slate-50 shrink-0 p-0.5" />
                     <div class="flex flex-col gap-1">
                       <span class="text-[11px] text-slate-500">이미지 삭제 없이 위 <strong>파일 선택</strong>에서 새 사진을 고르면 바로 자동 업데이트됩니다.</span>
                       <div>
@@ -1230,16 +1236,16 @@
         const img = new Image();
         img.onload = () => {
           try {
-            const maxW = 720;
-            const scale = img.width > maxW ? maxW / img.width : 1;
+            const maxDim = 1080;
+            const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            let out = canvas.toDataURL('image/jpeg', 0.78);
+            let out = canvas.toDataURL('image/jpeg', 0.8);
             if (out.length > 650000) {
-              out = canvas.toDataURL('image/jpeg', 0.55);
+              out = canvas.toDataURL('image/jpeg', 0.58);
             }
             URL.revokeObjectURL(objectUrl);
             resolve(out);
@@ -1566,8 +1572,8 @@
             </button>
 
             ${ev.imageUrl ? `
-              <div class="h-36 sm:h-40 w-full bg-slate-100 overflow-hidden">
-                <img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.parentElement.remove()" />
+              <div class="h-36 sm:h-40 w-full bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden p-1">
+                <img src="${escapeHtml(ev.imageUrl)}" alt="" class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.02] transition duration-300" onerror="this.parentElement.remove()" />
               </div>
             ` : ''}
 
@@ -1667,7 +1673,7 @@
       return `
         <div data-open-id="${ev.id}" class="relative bg-white hover:bg-sky-50/40 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 flex gap-3 items-start transition cursor-pointer">
           <button type="button" data-fav-id="${ev.id}" class="fav-toggle-btn absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-slate-50 hover:bg-rose-50 flex items-center justify-center text-sm cursor-pointer">${fav ? '❤️' : '🤍'}</button>
-          ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-100" onerror="this.remove()" />` : ''}
+          ${ev.imageUrl ? `<div class="w-20 h-20 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0 p-0.5"><img src="${escapeHtml(ev.imageUrl)}" alt="" class="max-w-full max-h-full w-auto h-auto object-contain" onerror="this.parentElement.remove()" /></div>` : ''}
           <div class="min-w-0 flex-1 space-y-1.5 pr-7">
             ${renderUnifiedBadgeRow(ev, { showCategory: true, showDDay: true, small: true })}
             <div class="text-sm sm:text-base font-black ${ev.status === '취소' ? 'line-through text-slate-400' : 'text-slate-900'} leading-snug">${escapeHtml(ev.title)}</div>
@@ -1984,7 +1990,7 @@
                     return `
                       <div data-open-id="${ev.id}" data-hover-id="${ev.id}" class="relative bg-white rounded-xl border border-slate-200 hover:border-sky-300 p-2.5 space-y-1.5 shadow-2xs transition cursor-pointer border-l-4" style="border-left-color:${col}">
                         <button type="button" data-fav-id="${ev.id}" class="fav-toggle-btn absolute top-1.5 right-1.5 text-xs cursor-pointer">${fav ? '❤️' : '🤍'}</button>
-                        ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-full h-16 object-cover rounded-lg" onerror="this.remove()" />` : ''}
+                        ${ev.imageUrl ? `<div class="w-full h-20 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-center overflow-hidden p-0.5"><img src="${escapeHtml(ev.imageUrl)}" alt="" class="max-w-full max-h-full w-auto h-auto object-contain" onerror="this.parentElement.remove()" /></div>` : ''}
                         <div class="pr-5">${renderUnifiedBadgeRow(ev, { showCategory: false, showDDay: true, small: true })}</div>
                         <div class="text-xs font-black text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
                         <div class="flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
