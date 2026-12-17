@@ -793,25 +793,25 @@
 
           <!-- Host Ranking Table -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-sm font-extrabold text-slate-900">🏆 주최자별 전체 순위</h4>
-              <span class="text-[11px] text-slate-400">주최자 클릭 시 일정 모아보기</span>
+              <span class="text-[11px] text-slate-400">주최자 클릭 시 일정 모아보기 · 좌우 스크롤 가능</span>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs sm:text-sm text-left">
-                <thead class="bg-slate-50 text-slate-500 border-y border-slate-200">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full min-w-[600px] text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
-                    <th class="py-2 px-2.5">순위</th>
-                    <th class="py-2 px-2.5">주최자</th>
-                    <th class="py-2 px-2.5 text-right">총 횟수</th>
-                    <th class="py-2 px-2.5 text-right">국내여행</th>
-                    <th class="py-2 px-2.5 text-right">해외여행</th>
-                    <th class="py-2 px-2.5 text-right">당일여행</th>
-                    <th class="py-2 px-2.5 text-right">모임</th>
-                    <th class="py-2 px-2.5 text-right">기타/문화</th>
+                    <th class="py-2.5 px-3 text-center font-extrabold whitespace-nowrap w-14">순위</th>
+                    <th class="py-2.5 px-3 font-extrabold whitespace-nowrap min-w-[110px]">주최자</th>
+                    <th class="py-2.5 px-3 text-right font-extrabold whitespace-nowrap bg-sky-50/70 text-sky-900 w-20">총 횟수</th>
+                    <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap w-20">국내여행</th>
+                    <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap w-20">해외여행</th>
+                    <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap w-20">당일여행</th>
+                    <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap w-16">모임</th>
+                    <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap w-24">기타/문화</th>
                   </tr>
                 </thead>
-                <tbody id="stats-host-tbody" class="divide-y divide-slate-100"></tbody>
+                <tbody id="stats-host-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
               </table>
             </div>
           </div>
@@ -2461,22 +2461,26 @@
 
       const ranked = Object.values(hostMap).sort((a, b) => b.total - a.total || a.host.localeCompare(b.host, 'ko'));
       const tbody = document.getElementById('stats-host-tbody');
+      const fmtCount = (n) => n > 0
+        ? `<span class="font-bold text-slate-700">${n}</span>`
+        : `<span class="text-slate-300">0</span>`;
+
       tbody.innerHTML = ranked.length
         ? ranked.map((h, i) => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-2.5 font-mono font-black ${i < 3 ? 'text-amber-600' : 'text-slate-400'}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
-              <td class="py-2.5 px-2.5">
-                <button type="button" data-stat-host="${escapeHtml(h.host)}" class="stat-host-btn font-extrabold text-sky-700 hover:underline cursor-pointer">${escapeHtml(h.host)}</button>
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-2.5 px-3 text-center font-mono font-black whitespace-nowrap ${i < 3 ? 'text-amber-600 text-base' : 'text-slate-400'}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <button type="button" data-stat-host="${escapeHtml(h.host)}" class="stat-host-btn font-extrabold text-sky-700 hover:text-sky-900 hover:underline cursor-pointer">${escapeHtml(h.host)}</button>
               </td>
-              <td class="py-2.5 px-2.5 text-right font-mono font-black text-slate-900">${h.total}</td>
-              <td class="py-2.5 px-2.5 text-right font-mono text-slate-600">${h.dom}</td>
-              <td class="py-2.5 px-2.5 text-right font-mono text-slate-600">${h.ovs}</td>
-              <td class="py-2.5 px-2.5 text-right font-mono text-slate-600">${h.day}</td>
-              <td class="py-2.5 px-2.5 text-right font-mono text-slate-600">${h.meet}</td>
-              <td class="py-2.5 px-2.5 text-right font-mono text-slate-600">${h.etc}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-black text-sky-900 bg-sky-50/40 whitespace-nowrap">${h.total}건</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">${fmtCount(h.dom)}</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">${fmtCount(h.ovs)}</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">${fmtCount(h.day)}</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">${fmtCount(h.meet)}</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">${fmtCount(h.etc)}</td>
             </tr>
           `).join('')
-        : `<tr><td colspan="8" class="py-8 text-center text-slate-400">집계된 주최자 데이터가 없습니다.</td></tr>`;
+        : `<tr><td colspan="8" class="py-8 text-center text-slate-400 whitespace-nowrap">집계된 주최자 데이터가 없습니다.</td></tr>`;
 
       tbody.querySelectorAll('.stat-host-btn').forEach(btn => {
         btn.addEventListener('click', () => openHostEventsModal(btn.dataset.statHost));
