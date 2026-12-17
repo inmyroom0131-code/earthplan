@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>지구별여행자 일정표</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -512,7 +515,7 @@
   </div>
 
   <!-- ==================== 8. ADMIN MODAL ==================== -->
-  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
 
       <!-- Admin Header -->
@@ -618,20 +621,26 @@
 
               <div class="sm:col-span-2 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="f-image-file" class="block text-xs font-bold text-slate-700">대표 이미지 등록 / 변경 (1개)</label>
+                  <label for="f-image-file" class="block text-xs font-bold text-slate-700">대표 이미지 등록 / 변경 (1개) <span class="text-[10px] font-mono text-slate-400">v2.5</span></label>
                   <span id="f-image-filename" class="text-[11px] font-semibold text-sky-700 truncate max-w-[200px]"></span>
                 </div>
                 <div class="space-y-2">
-                  <!-- 모바일 갤러리 직접 호출용 네이티브 파일 입력 (JS 간접 호출 제거, accept="image/*" 명시) -->
+                  <!-- 1차: 모바일 갤러리 직접 호출용 네이티브 파일 입력 -->
                   <input
                     id="f-image-file"
                     type="file"
                     accept="image/*"
-                    class="block w-full text-xs sm:text-sm text-slate-600 bg-sky-50/70 border-2 border-dashed border-sky-300 rounded-xl p-2.5 cursor-pointer file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs sm:file:text-sm file:font-extrabold file:bg-sky-600 file:text-white hover:file:bg-sky-700"
+                    class="block w-full text-xs sm:text-sm text-slate-700 bg-sky-50/70 border-2 border-dashed border-sky-300 rounded-xl p-2.5 cursor-pointer file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs sm:file:text-sm file:font-extrabold file:bg-sky-600 file:text-white hover:file:bg-sky-700"
                   />
-                  <p class="text-[11px] text-slate-400 leading-snug">
-                    💡 모바일에서 갤러리가 안 열리면 카카오톡·네이버 인앱 브라우저 대신 <strong>Chrome / Safari / 삼성 인터넷</strong>으로 열어주세요.
-                  </p>
+                  <!-- 2차: 일부 내장 브라우저에서 image/* 호출이 안 열릴 때용 일반 파일 탐색기 -->
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <label for="f-image-file-any" class="text-[11px] font-bold text-slate-600 shrink-0">갤러리가 안 열리면(전체 파일):</label>
+                    <input
+                      id="f-image-file-any"
+                      type="file"
+                      class="block w-full text-[11px] text-slate-600 cursor-pointer file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800"
+                    />
+                  </div>
                   <input id="f-image-url" type="text" placeholder="또는 이미지 URL 직접 입력 (https://...)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
                 </div>
                 <div id="f-image-preview-wrap" class="hidden pt-1">
@@ -1498,7 +1507,7 @@
             </button>
 
             ${ev.imageUrl ? `
-              <div class="h-28 w-full bg-slate-100 overflow-hidden">
+              <div class="h-36 sm:h-40 w-full bg-slate-100 overflow-hidden">
                 <img src="${escapeHtml(ev.imageUrl)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.parentElement.remove()" />
               </div>
             ` : ''}
@@ -2379,6 +2388,7 @@
       document.getElementById('f-pinned').checked = !!ev.isPinned;
       document.getElementById('f-notes').value = ev.notes || '';
       document.getElementById('f-image-file').value = '';
+      document.getElementById('f-image-file-any').value = '';
       document.getElementById('f-image-filename').textContent = '';
       document.getElementById('f-image-url').value = ev.imageUrl && !ev.imageUrl.startsWith('data:') ? ev.imageUrl : '';
       state.uploadedImageBase64 = ev.imageUrl && ev.imageUrl.startsWith('data:') ? ev.imageUrl : '';
@@ -2405,6 +2415,7 @@
       document.getElementById('f-end-time').value = '18:00';
       state.uploadedImageBase64 = '';
       document.getElementById('f-image-file').value = '';
+      document.getElementById('f-image-file-any').value = '';
       document.getElementById('f-image-filename').textContent = '';
       document.getElementById('f-image-preview').removeAttribute('src');
       document.getElementById('f-image-preview-wrap').classList.add('hidden');
@@ -2701,6 +2712,14 @@
         input.value = '';
       });
 
+      document.getElementById('f-image-file-any').addEventListener('change', async (e) => {
+        const input = e.target;
+        const file = input.files?.[0];
+        if (!file) return;
+        await handleSelectedImageFile(file);
+        input.value = '';
+      });
+
       document.getElementById('f-image-url').addEventListener('input', (e) => {
         const url = normalizeExternalUrl(e.target.value);
         if (url) {
@@ -2717,6 +2736,7 @@
       document.getElementById('f-image-remove').addEventListener('click', () => {
         state.uploadedImageBase64 = '';
         document.getElementById('f-image-file').value = '';
+        document.getElementById('f-image-file-any').value = '';
         document.getElementById('f-image-url').value = '';
         document.getElementById('f-image-filename').textContent = '';
         document.getElementById('f-image-preview').removeAttribute('src');
