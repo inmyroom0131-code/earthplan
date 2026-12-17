@@ -1175,10 +1175,10 @@
       return `<div class="${wrapCls}">${parts.join('')}</div>`;
     }
 
-    function renderLocationHtml(ev, compact = false) {
+    function renderLocationHtml(ev, compact = false, allowLink = true) {
       const name = String(ev.locationName ?? '').trim();
       if (!name) return '';
-      const url = normalizeExternalUrl(ev.locationUrl);
+      const url = allowLink ? normalizeExternalUrl(ev.locationUrl) : '';
       const cls = compact
         ? 'inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700'
         : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700';
@@ -1666,8 +1666,8 @@
       container.innerHTML = list.map(ev => renderRichEventCard(ev)).join('');
       bindCardInteractions(container);
     }
-
-    function renderRichEventCard(ev) {
+    function renderRichEventCard(ev, opts = {}) {
+      const { allowLocationLink = true } = opts;
       const fav = isFavorite(ev.id);
       const dateStr = formatDateRangeWithDay(ev.startDate, ev.endDate, ev.isTBD, true);
       return `
@@ -1680,7 +1680,7 @@
             <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold text-sky-800 font-mono">
               <span>📅 ${dateStr}</span>
               ${getDurationBadgeHtml(ev)}
-              ${renderLocationHtml(ev, true)}
+              ${renderLocationHtml(ev, true, allowLocationLink)}
             </div>
             <div class="flex items-center gap-3 text-xs text-slate-500">
               <button type="button" data-host-name="${escapeHtml(ev.host)}" class="host-chip font-bold text-slate-700 hover:text-sky-700 hover:underline cursor-pointer">👤 ${escapeHtml(ev.host)}</button>
@@ -1868,7 +1868,7 @@
                   ${escapeHtml(durationLabel)}
                 </span>
                 ${locName ? (
-                  locUrl
+                  locUrl && !isMobile
                     ? `<a href="${escapeHtml(locUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="truncate font-bold text-emerald-800 hover:underline">📍${escapeHtml(locName)}</a>`
                     : `<span class="truncate font-bold text-slate-600">📍${escapeHtml(locName)}</span>`
                 ) : ''}
@@ -1963,6 +1963,7 @@
 
       const events = getPublicSchedules().filter(ev => !ev.isTBD);
       const todayYmd = toYMD(new Date());
+      const isMobile = window.innerWidth < 640;
       const grid = document.getElementById('week-grid');
 
       const cols = [];
@@ -1995,7 +1996,7 @@
                         <div class="text-xs font-black text-slate-900 leading-snug">${escapeHtml(ev.title)}</div>
                         <div class="flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
                           ${getDurationBadgeHtml(ev)}
-                          ${renderLocationHtml(ev, true)}
+                          ${renderLocationHtml(ev, true, !isMobile)}
                         </div>
                         <div class="text-[11px] text-slate-500 flex items-center justify-between pt-0.5">
                           <button type="button" data-host-name="${escapeHtml(ev.host)}" class="host-chip font-bold text-slate-700 hover:text-sky-700 cursor-pointer">👤 ${escapeHtml(ev.host)}</button>
@@ -2021,6 +2022,7 @@
 
       const dayEvents = getPublicSchedules()
         .filter(ev => !ev.isTBD && ev.startDate <= ymd && (ev.endDate || ev.startDate) >= ymd);
+      const isMobile = window.innerWidth < 640;
 
       const container = document.getElementById('day-list');
       if (dayEvents.length === 0) {
@@ -2028,7 +2030,7 @@
         return;
       }
 
-      container.innerHTML = dayEvents.map(ev => renderRichEventCard(ev)).join('');
+      container.innerHTML = dayEvents.map(ev => renderRichEventCard(ev, { allowLocationLink: !isMobile })).join('');
       bindCardInteractions(container);
       bindHoverPreviews(container);
     }
@@ -3017,7 +3019,7 @@
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-          if (state.view === 'month') renderMonthView();
+          renderCalendar();
         }, 120);
       });
     }
